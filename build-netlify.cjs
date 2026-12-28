@@ -10,7 +10,12 @@ if(new Set(pages).size!==130) throw Error('Please verify the page list')
 for(const k of pages){
  if(!/^[a-z-]+\.html$/.test(k))throw Error('Unexpected filename')
  const page=fs.readFileSync(k,'utf8').replaceAll(base,home).replace('</head>','<meta name="google-adsense-account" content="ca-pub-5292349498781829"></head>')
- fs.writeFileSync(out+k,page)
+ const meta = ['<meta property="og:type" content="website">','<meta property="og:site_name" content="Toolpick">','<meta property="og:url" content="'+(k==='index.html'?home:home+k)+'">']
+ if(k==='index.html'){
+  meta.push('<meta name="naver-site-verification" content="23b89e049cfedca52e3c35868aac4a4c1e6f13e1" />')
+  meta.push('<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:'툴픽',alternateName:'Toolpick',url:home,inLanguage:['ko','en']})+'</script>')
+ }
+ fs.writeFileSync(out+k,page.replace('</head>',meta.join('')+'</head>'))
 }
 for(const file of ['app.js','english.js','measure.js','style.css','kit.svg','qr.js','qr-license.txt','google4a61583c0d84bc26.html'])fs.copyFileSync(file,out+file)
 fs.writeFileSync(out+'ads.txt','google.com, pub-5292349498781829, DIRECT, f08c47fec0942fa0\n')
