@@ -152,3 +152,176 @@ fs.writeFileSync(out+'ads.txt','google.com, pub-5292349498781829, DIRECT, f08c47
 fs.writeFileSync(out+'robots.txt','User-agent: *\nAllow: /\nSitemap: '+home+'sitemap.xml\n')
 fs.writeFileSync(out+'sitemap.xml',list.replaceAll(base,home))
 console.log('Built '+pages.length+' pages for '+home)
+// Additional localized tools. Only static markup and browser-side calculations.
+const languages=['ko','en','ja']
+const landing=['index.html','en.html','ja.html']
+const catalog={
+ json:[
+ ['JSON 정렬기','JSON 들여쓰기, 한 줄 압축, 문법 검사','JSON을 읽기 쉽게 정리하는 법','예시에서 들여쓰기 2칸을 고르면 객체와 배열의 경계가 드러납니다. 한 줄로 바꾸면 문자열 안의 공백은 유지되고 구조를 구분하던 공백만 빠집니다.','오류가 나면 마지막 항목 뒤의 쉼표와 작은따옴표를 먼저 확인하세요. 같은 키가 반복된 데이터는 원본을 따로 보관하세요. 이 도구는 키 순서와 큰 정수의 자릿수를 그대로 둡니다.'],
+ ['JSON formatter','Pretty print, minify and validate JSON','Format JSON without rounding large IDs','Use two spaces to inspect a nested response. Choose compact output for a single line. Whitespace inside quoted strings stays intact. The formatter preserves the digits in long identifiers and keeps keys in their original order.','If validation fails, check for a trailing comma or single quotes. A valid document can still contain duplicate keys. Check those before importing it into another application.'],
+ ['JSON整形ツール','インデント・一行圧縮・構文チェック','長い数値を変えずにJSONを整形する','入れ子になったデータはスペース2個で整形すると、配列とオブジェクトの境界が分かります。一行に圧縮しても文字列の中の空白や大きな整数の桁はそのままです。','エラーが出たら末尾のカンマと引用符を確認してください。構文が正しくても同じキーが複数あると、読み込み先で値が上書きされる場合があります。']],
+ epoch:[
+ ['유닉스 타임스탬프 변환기','초·밀리초를 UTC와 내 시간대로 변환','로그에 찍힌 숫자를 날짜로 읽는 방법','1704067200초와 1704067200000밀리초는 모두 UTC로 2024년 1월 1일 0시예요. 한국 시간으로는 오전 9시입니다. 먼저 기록이 초 단위인지 확인하세요.','결과가 1970년 근처로 나오면 초 단위 숫자를 밀리초로 해석했을 수 있어요. 다른 지역의 기록과 대조할 때는 UTC를 기준으로 비교하세요.'],
+ ['Epoch Unix timestamp converter','Convert seconds or milliseconds to UTC and local time','How to read a timestamp from a log','1704067200 seconds and 1704067200000 milliseconds both point to midnight UTC on January 1, 2024. The local date can be different depending on your device time zone.','Unexpected dates near 1970 often mean you chose milliseconds for a value recorded in seconds. Compare UTC when checking logs from multiple time zones.'],
+ ['Unixタイムスタンプ変換','秒・ミリ秒をUTCと現地時刻に変換','ログの時刻を読み取る方法','1704067200秒と1704067200000ミリ秒は同じ時刻です。UTCでは2024年1月1日0時、日本時間では午前9時になります。','1970年頃の日付になる場合は単位を確認してください。異なる地域のログを比べる場合はUTCにそろえると便利です。']],
+ ordinal:[
+ ['오늘은 올해 며칠째?','날짜별 연중 일수와 남은 날 계산','목표 날짜까지 연간 진도를 계산하려면','1월 1일을 1일째로 셉니다. 2024년 3월 1일은 윤년이라 61일째이고, 2025년 같은 날은 60일째입니다. 남은 날에는 선택한 날짜를 포함하지 않습니다.','매일 한 장씩 글을 쓰기로 했다면 오늘의 일차와 쓴 글 수를 비교하세요. 60일째에 53장을 썼다면 7장을 더 써야 계획에 맞습니다.'],
+ ['What day of the year is it?','Day number and days left in the year','Count days from January 1','January 1 is day 1. March 1 is day 61 in 2024 but day 60 in 2025 because February has an extra day in a leap year. The remaining count excludes the selected day.','For a one-page-a-day writing goal, compare the day number with your page count. If you have 53 pages on day 60, you are seven pages behind.'],
+ ['今日は今年の何日目？','指定日が年始から何日目かと残り日数','1月1日を1日目として計算','2024年3月1日はうるう年のため61日目、2025年3月1日は60日目です。残りの日数には選択した日を含みません。','毎日1ページ書く目標なら、60日目に53ページ書いた時点で、予定に追いつくにはあと7ページ必要です。']],
+ isoweek:[
+ ['오늘은 몇 주차?','ISO 주차와 월요일·일요일 날짜 확인','연말 주간 보고서에 넣을 주차 찾기','ISO 주차는 월요일부터 일요일까지입니다. 1월 4일이 들어 있는 주가 첫 주예요. 2024년 12월 30일은 2025년 1주차에 들어갑니다.','매체가 일요일부터 집계한다면 주차만 맞춰 비교하지 마세요. 시작일과 종료일을 같은 날짜로 지정해야 주간 광고비를 정확히 비교할 수 있습니다.'],
+ ['What week of the year is it?','ISO week number and Monday to Sunday dates','Which year does a week belong to?','ISO weeks start on Monday. Week 1 contains January 4. For example, Monday December 30, 2024 belongs to 2025-W01 even though the calendar year is still 2024.','When comparing dashboards, check whether each week starts on Sunday or Monday. Use the actual date range for reports with different conventions.'],
+ ['今日は第何週？','ISO週番号と月曜から日曜までの日付','年末年始の週番号の決め方','ISO方式は月曜始まりで、1月4日を含む週が第1週です。2024年12月30日は2025年の第1週に入ります。','日曜日始まりの広告レポートと比べる場合は、週番号だけでなく開始日と終了日も合わせてください。']]
+}
+const ids=Object.keys(catalog)
+const localPath=(id,i)=>(['','en-','ja-'][i])+id+'.html'
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+
+function compute(id,x,unit){
+ if(id==='json'){
+  if(x.length>250000)throw Error('limit')
+  JSON.parse(x)
+  let out='',depth=0,quoted=false,escaped=false,last=''
+  const newline=()=>unit?'\n'+' '.repeat(unit*depth):''
+  for(let j=0;j<x.length;j++){
+   const ch=x[j]
+   if(quoted){out+=ch;if(escaped)escaped=false;else if(ch==='\\')escaped=true;else if(ch==='"'){quoted=false;last='"'};continue}
+   if(/\s/.test(ch))continue
+   if(']}'.includes(ch)){depth--;if(!'[{'.includes(last))out+=newline()}
+   else if(last&&'[{,'.includes(last))out+=newline()
+   if(ch==='"')quoted=true
+   if('[{'.includes(ch)&&++depth>100)throw Error('limit')
+   out+=ch===':'&&unit?': ':ch
+   if(out.length>2500000)throw Error('limit')
+   last=ch
+  }
+  return [out]
+ }
+ if(id==='epoch'){
+  if(!/^-?\d+$/.test(x.trim()))throw Error()
+  const d=new Date(Number(x)*unit)
+  return [d.toISOString(),d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'long'})+' · '+String(d.getMilliseconds()).padStart(3,'0')+' ms']
+ }
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(x)||+x.slice(0,4)<1000||+x.slice(0,4)>9998)throw Error()
+ const date=new Date(x+'T00:00:00Z'),day=86400000,year=date.getUTCFullYear()
+ if(date.toISOString().slice(0,10)!==x)throw Error()
+ if(id==='ordinal')return [1+(date-Date.UTC(year,0,1))/day,(Date.UTC(year+1,0,1)-date)/day-1]
+ const monday=+date-(date.getUTCDay()+6)%7*day,thu=new Date(monday+3*day),yr=thu.getUTCFullYear()
+ const fmt=t=>new Date(t).toISOString().slice(0,10)
+ return [yr+'-W'+String(1+Math.floor((thu-Date.UTC(yr,0,1))/(7*day))).padStart(2,'0'),fmt(monday)+' – '+fmt(monday+6*day)]
+}
+function interact(id,i){
+ const pick=(...a)=>a[i], by=k=>document.getElementById(k)
+ const field=by('value'),mode=by('mode'),output=by('answer'),form=by('run')
+ const today=()=>{let d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+ if(field.type==='date')field.value=today()
+ function calculate(manual){
+  try{
+   const a=compute(id,field.value,mode?Number(mode.value):0)
+   output.textContent=a.map((v,j)=>id==='ordinal'?v+[[ '일째',' day number','日目'],['일 남음',' days left','日残り']][j][i]:v).join('\n')
+   if(id==='ordinal'&&i===1)output.textContent='Day '+a[0]+'\n'+a[1]+' days left'
+   by('copy').hidden=false
+   if(manual)window.tpMeasure?.(id,'run')
+  }catch(e){
+   output.textContent=e.message==='limit'?pick('입력이나 출력이 너무 큽니다.','Input or output too large.','入力または出力が大きすぎます。'):id==='json'?pick('JSON 문법을 확인하세요. 키는 큰따옴표로 감싸고 마지막 쉼표를 지워 주세요.','Invalid JSON. Check double quotes and trailing commas.','JSONの引用符と末尾のカンマを確認してください。'):pick('값과 단위를 확인하세요.','Check the value and units.','値と単位を確認してください。')
+   by('copy').hidden=true
+   if(manual)window.tpMeasure?.(id,'error')
+  }
+ }
+ form.onsubmit=e=>{e.preventDefault();calculate(true)}
+ form.oninput=()=>{output.textContent='';by('copy').hidden=true}
+ if(mode)mode.onchange=()=>calculate(true)
+ if(field.type==='date')field.onchange=()=>calculate(true)
+ if(by('now'))by('now').onclick=()=>{field.value=Math.floor(Date.now()/Number(mode.value));calculate(true)}
+ by('copy').onclick=async()=>{try{await navigator.clipboard.writeText(output.textContent);by('copy').textContent=pick('복사 완료','Copied','コピーしました');setTimeout(()=>by('copy').textContent=pick('결과 복사','Copy','コピー'),1300)}catch{let r=document.createRange();r.selectNodeContents(output);let s=getSelection();s.removeAllRanges();s.addRange(r)}}
+ calculate(false)
+ try{let r=JSON.parse(localStorage.getItem('tprecent')||'[]');localStorage.setItem('tprecent',JSON.stringify([id,...r.filter(x=>x!==id)].slice(0,12)))}catch{}
+}
+
+const newPages=[]
+const write=(k,s)=>fs.writeFileSync(out+k,s)
+const read=k=>fs.readFileSync(out+k,'utf8')
+const anchor=(path,text)=>'<a href="'+path+'">'+text+'</a>'
+const example='{"campaign":"Spring sale","daily":[120,175],"id":9007199254740993}'
+for(let i=0;i<3;i++){
+ const l=(...t)=>t[i], lang=languages[i]
+ function shell(id,title,desc,body){
+  const path=id?localPath(id,i):landing[i], url=home+path
+  const variants=languages.map((lang,j)=>'<link rel="alternate" hreflang="'+lang+'" href="'+home+(id?localPath(id,j):j?landing[j]:'')+'">').join('')
+  const langs=languages.map((_,j)=>j===i?'':anchor(id?localPath(id,j):landing[j],['한국어','EN','日本語'][j])).join('')
+  const html='<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' · Toolpick</title><meta name="description" content="'+escapeText(desc)+'"><link rel="canonical" href="'+url+'">'+variants+'<meta property="og:title" content="'+title+'"><meta property="og:url" content="'+url+'"><meta property="og:description" content="'+escapeText(desc)+'"><meta name="google-adsense-account" content="ca-pub-5292349498781829"><link rel="stylesheet" href="style.css?v=7"></head><body class="studio"><header><div class="wrap row"><a class="logo" href="'+landing[i]+'">Toolpick</a>'+langs+'</div></header><main class="wrap">'+body+'</main><footer class="wrap"><div class="row">'+anchor(landing[i],l('전체 도구','All tools','ツール一覧'))+anchor(i?'en-privacy.html':'privacy.html',l('개인정보 처리 안내','Privacy','プライバシー (EN)'))+anchor(i?'en-contact.html':'contact.html',l('문의','Contact','お問い合わせ (EN)'))+'</div></footer><script src="measure.js?v=7"></script></body></html>'
+  write(path,html)
+  newPages.push(path)
+ }
+ const related=id=>'<div class="picks">'+ids.filter(k=>k!==id).map(k=>anchor(localPath(k,i),'<b>'+catalog[k][i][0]+'</b><span>'+catalog[k][i][1]+' →</span>')).join('')+'</div>'
+ if(i===2)shell('','無料オンラインツール 日本語版','JSON整形、Unix時刻変換、年始からの日数とISO週番号をブラウザで確認できます。','<section class="intro"><small>TOOLPICK / 日本語</small><h1>日付とデータのツール</h1><p>入力したデータはブラウザ内で処理されます。登録は不要です。</p></section>'+related(''))
+ for(const id of ids){
+  const [name,desc,h,p,q]=catalog[id][i]
+  const json=id==='json',epoch=id==='epoch'
+  const opts=json?[[2,l('2칸','2 spaces','2スペース')],[4,l('4칸','4 spaces','4スペース')],[0,l('한 줄 압축','Minify','一行に圧縮')]]:epoch?[[1000,l('초','Seconds','秒')],[1,l('밀리초','Milliseconds','ミリ秒')]]:[]
+  const controls='<form id="run"><label for="value">'+(json?'JSON':epoch?'Unix timestamp':l('날짜 선택','Select date','日付を選択'))+'</label>'+(json?'<textarea id="value" rows="5" spellcheck="false" maxlength="250001">'+example+'</textarea>':epoch?'<input id="value" inputmode="numeric" value="1704067200">':'<input id="value" type="date" min="1000-01-01" max="9998-12-31">')+'<div class="row">'+(opts.length?'<select id="mode" aria-label="'+l('방식','Mode','形式')+'">'+opts.map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')+'</select>':'')+'<button class="primary">'+(json?l('정렬하기','Format','整形'):epoch?l('변환하기','Convert','変換'):l('계산하기','Calculate','計算'))+'</button>'+(epoch?'<button id="now" type="button">'+l('현재 시각','Now','現在時刻')+'</button>':'')+'</div></form>'
+  shell(id,name+' | '+desc,desc+'. '+p,'<section class="intro"><small>'+l('브라우저에서 바로 처리','PROCESSED IN YOUR BROWSER','ブラウザ内で処理')+'</small><h1>'+name+'</h1><p>'+desc+'</p></section><section class="work">'+controls+'<pre id="answer" aria-live="polite"></pre><button id="copy" class="action">'+l('결과 복사','Copy','コピー')+'</button></section><article class="task-notes"><h2>'+h+'</h2><p>'+p+'</p><p>'+q+'</p></article><h2>'+l('함께 쓰는 도구','Related tools','関連ツール')+'</h2>'+related(id)+'<script>'+compute.toString()+';('+interact.toString()+')("'+id+'",'+i+')</script>')
+ }
+}
+
+const tutorials=[
+ ['ad-report','광고비 80만 원으로 상담 20건, 광고 성과 보고서 쓰는 법','클릭부터 유효 상담, 매출까지 순서대로 검산해 보세요.','광고·매출',[
+ ['ads','클릭 단가로 매체 지출 확인하기','광고비 계산기','평균 클릭당 비용 800원과 클릭 수 1,000회를 넣으면 80만 원입니다. 매체별 청구 금액과 차이가 나면 날짜 범위와 세금 포함 여부를 먼저 맞추세요. 평균 단가가 반올림된 경우에는 매체에 실제로 기록된 지출을 쓰세요.'],
+ ['percent','중복 상담을 뺀 전환율 계산하기','퍼센트 계산기','상담 신청이 20건이면 클릭 대비 전환율은 2%입니다. 이 중 중복이 4건이라면 유효 전환율은 16 ÷ 1,000 × 100 = 1.6%예요. 기준 금액에 1000, 비율에 1.6을 입력해 16건인지 검산해 보세요. 유효 상담 한 건당 지출은 80만 원 ÷ 16 = 5만 원입니다.'],
+ ['roas','실제 매출이 확인된 뒤 ROAS 추가하기','ROAS 계산기','확정된 광고 매출이 320만 원이면 320만 ÷ 80만 × 100 = 400%입니다. 매체 두 곳에서 같은 계약을 전환으로 집계했다면 한 번만 더하세요. 매출이 확정되기 전 보고서에는 상담 단가를 쓰고 ROAS는 미집계로 두세요.']]],
+ ['photo-upload','사진을 가로 600px, JPG 500KB 이하로 만드는 순서','제출 사이트가 크기와 용량을 동시에 제한할 때 확인할 세 가지예요.','사진·파일',[
+ ['convert','허용 파일 형식부터 확인하기','JPG 변환','PNG나 WebP를 받지 않는 신청서라면 JPG로 변환하세요. 파일 이름의 확장자만 바꿔도 원래 이미지 형식은 그대로입니다. 이미 JPG라면 다음 단계부터 진행하세요.'],
+ ['resize','픽셀 수를 먼저 줄이기','사진 크기 조절','가로 2400px, 세로 1800px 사진을 직접 입력 모드에서 가로 600px로 줄이면 세로는 450px가 됩니다. 원본의 16분의 1에 해당하는 픽셀 수예요. 세로 규격이 따로 있다면 자동 비율 결과가 맞는지 확인하세요.'],
+ ['compress','최종 파일을 500KB 이하로 압축하기','사진 용량 줄이기','저장한 파일이 500,000바이트보다 클 때만 압축하세요. 500 KB를 고른 뒤 내려받은 사본의 픽셀 수도 다시 확인하세요. 압축기가 목표 용량에 맞추기 위해 크기를 추가로 줄일 수 있습니다. 재시도할 때는 원본에서 다시 시작하면 화질 저하를 줄일 수 있어요.']]],
+ ['application-text','자기소개서 500자와 1,500바이트 제한 맞추기','글자 수가 맞는데도 문장이 잘리는 문제를 점검합니다.','텍스트·취업',[
+ ['count','공백 포함과 제외 구분하기','글자 수 세기','“매출 20% 증가”는 공백 포함 9자, 공백 제외 7자예요. 두 수치의 차이는 단어 사이의 공백 두 칸입니다. 채용 사이트에 공백 기준이 없을 때는 같은 문장을 넣어 비교하세요.'],
+ ['space','의도치 않은 공백 정리하기','공백 정리','문서에서 옮겨 온 내용은 줄 끝 공백과 빈 줄을 확인하세요. 연속 공백을 줄이되 문단을 나눴던 줄바꿈까지 사라지지 않았는지 읽어 보세요. 모든 공백을 한꺼번에 없애면 가독성이 떨어질 수 있어요.'],
+ ['bytes','UTF-8 기준과 제출처 비교하기','바이트 제한 검사','위 예시의 한글 4자는 12바이트, 숫자와 기호는 3바이트, 공백은 2바이트로 총 17바이트입니다. 1,500바이트가 한글 500자와 일치하는 것은 3바이트짜리 글자로만 채울 때예요. 마지막에 제출 창에 붙여 넣어 끝 문장까지 남았는지 확인하세요.']]]
+]
+const guideLinks=tutorials.map(([slug,title,,category])=>anchor(slug+'.html','<small>'+category+'</small><b>'+title+'</b>')).join('')
+for(const [slug,title,desc,category,steps] of tutorials){
+ const k=slug+'.html'
+ const content=steps.map(([id,h,label,text],j)=>'<article><small>0'+(j+1)+'</small><h2>'+h+'</h2><p>'+text+'</p>'+anchor(id+'.html',label+' →')+'</article>').join('')
+ write(k,'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' · 툴픽</title><meta name="description" content="'+desc+'"><link rel="canonical" href="'+home+k+'"><meta property="og:title" content="'+title+'"><meta property="og:url" content="'+home+k+'"><meta name="google-adsense-account" content="ca-pub-5292349498781829"><link rel="stylesheet" href="style.css?v=7"></head><body class="studio"><header><div class="wrap row"><a class="logo" href="/">Toolpick</a>'+anchor('index.html','전체 도구')+'</div></header><main class="wrap"><section class="intro"><small>'+category+' · 활용 가이드</small><h1>'+title+'</h1><p>'+desc+'</p></section><section class="work lessons">'+content+'</section></main><footer class="wrap"><div class="row">'+anchor('privacy.html','개인정보 처리 안내')+anchor('contact.html','문의')+'</div></footer><script src="measure.js?v=7"></script></body></html>')
+ newPages.push(k)
+ for(const [id] of steps)write(id+'.html',read(id+'.html').replace('</main>','<div class="learn">'+anchor(k,'활용 가이드 · '+title+' →')+'</div></main>'))
+}
+
+for(const [i,f] of ['app.js','english.js'].entries()){
+ const additions=ids.map((id,j)=>({id,c:j===0?3:5,name:catalog[id][i][0],desc:catalog[id][i][1],k:['text','clock','date','date'][j]}))
+ write(f,read(f).replace('let newOnly=', 'data.push(...'+JSON.stringify(additions)+');\nlet newOnly=')
+ .replace('active=data.find(t=>t.id===id);','if('+JSON.stringify([...ids,'qr','wifi'])+'.includes(id)&&location.hash&&document.body.dataset.tool!==id){location.replace(href(id));return}active=data.find(t=>t.id===id);')
+ .replace('새 도구 30','새 도구 34').replace('New tools 30','New tools 34').replaceAll('60개','64개').replaceAll('60가지','64가지'))
+ const k=landing[i],quick=ids.map(id=>anchor(localPath(id,i),catalog[id][i][0])).join('')
+ write(k,read(k).replace('<div id="quick">','<div class="newlinks"><strong>'+(i?'New':'신규')+'</strong>'+quick+'</div><div id="quick">')
+ .replace('<a class="lang"', '<a class="lang" href="ja.html" lang="ja">JA</a><a class="lang"')
+ .replace('</section><section id="tool"',(i?'':'<section class="manual"><h2>툴픽 활용 가이드</h2><div class="picks">'+guideLinks+'</div></section>')+'</section><section id="tool"'))
+}
+write('measure.js',read('measure.js').replace('say=(ko,us)=>en?us:ko',
+ 'say=(ko,us)=>document.documentElement.lang==="ja"?({"Decline":"拒否","Allow":"許可","Analytics choice":"アクセス解析","Analytics settings":"アクセス解析の設定"}[us]||"アクセス解析を許可しますか？ Google Analytics がクッキーと端末情報を使って閲覧、ツール利用、エラーを集計します。入力内容は送信しません。ページ下部で変更できます。"):en?us:ko'))
+write('style.css',read('style.css')+[
+'.studio{word-break:normal;overflow-wrap:anywhere}.studio .wrap{max-width:890px}.studio header .row{min-height:68px;gap:18px}.studio .logo{margin-right:auto;color:var(--blue)}.studio .intro{margin:36px 0 24px}.studio small,.picks small{font-weight:750;letter-spacing:.035em;color:var(--blue)}.studio .intro h1{margin:10px 0;font-size:clamp(25px,4.4vw,40px);text-wrap:balance}.studio p,.picks span{color:var(--sub);line-height:1.72}.studio .work,.picks a{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px)}.studio label{font-weight:700}.studio input,.studio textarea,.studio select{background:var(--bg);border:1px solid var(--line);color:inherit;border-radius:10px;padding:12px;min-width:0;max-width:100%;font-size:16px}.studio input,.studio textarea{width:100%;margin:8px 0 12px;display:block}.studio textarea{font-family:monospace;resize:vertical}.studio .row{flex-wrap:wrap}.studio .row>*{flex:none}.studio button,.studio select{min-height:44px}.studio .primary{padding:10px 20px;background:var(--blue);color:white}.studio #answer{background:var(--bg);padding:16px;max-height:45vh;overflow:auto;white-space:pre-wrap;border-radius:12px;font:600 16px/1.65 monospace;user-select:text}.studio .task-notes{max-width:100%}.studio .task-notes p:last-child{margin:0}.lessons article+article{margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}.lessons h2{margin:6px 0 12px}.lessons a,.learn a{display:inline-block;padding:12px 0;color:var(--blue);font-weight:700}.learn{max-width:850px;margin:10px auto}.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:14px}.picks b,.picks span{display:block;margin-top:6px}.picks a:hover{border-color:var(--blue)}.manual{margin:40px 0}.newlinks{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;margin-top:15px}.newlinks strong{color:var(--blue)}.newlinks a:hover{text-decoration:underline}.newlinks a{padding:6px 0}.bar .lang+.lang{margin-left:-42px}.studio button[hidden]{display:none!important}',
+'@media(max-width:980px){.bar .lang+.lang{margin-left:0}.bar{gap:8px}.bar .lang{margin:0;padding:0 9px}.studio header .row{gap:10px}}',
+'@media(max-width:760px){body{overflow-wrap:anywhere}.wrap{width:93%}.bar .logo{font-size:22px}.bar .logo svg{width:25px}.bar .lang{padding:0 8px;font-size:13px}.panel input,.panel textarea,.panel select,#search{font-size:16px;min-width:0;max-width:100%}.panel label,.card,.row>*{min-width:0}.panel button,#tabs button,#consentBox button,.action,.star,.bar .lang,#theme{min-height:44px}.star{min-width:44px;right:4px;top:5px}.newlinks{flex-wrap:nowrap;overflow:auto;white-space:nowrap;gap:14px;margin:10px 0 0}.newlinks a{padding:12px 0}.newlinks strong{position:sticky;left:0;background:var(--bg);padding-right:5px}.panel .row{flex-wrap:wrap}.panel .row button{max-width:100%}.panel #output{overflow-x:auto}#consentBox{font-size:13px;padding:12px}.studio .intro{margin:22px 0 16px}.studio header .row{min-height:58px}.studio .work .row>*{flex:1 1 auto}.studio h2{font-size:19px}.studio .work{padding:14px}.studio .logo{font-size:23px}footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}',
+'@media print{.learn,.manual,.newlinks{display:none!important}}'
+].join('\n'))
+// Content-addressed files can be reused across pages and are invalidated when their contents change.
+const assets=['app.js','english.js','style.css','measure.js','qr.js','kit.svg']
+const headers=[]
+const assetMap=assets.map(name=>{
+ const digest=require('node:crypto').createHash('sha256').update(fs.readFileSync(out+name)).digest('hex').slice(0,16)
+ const target=name.replace('.', '-'+digest+'.')
+ fs.copyFileSync(out+name,out+target)
+ headers.push('/'+target+'\n  Cache-Control: public, max-age=31536000, immutable')
+ return [name,target]
+})
+write('_headers',headers.join('\n')+'\n')
+for(const k of [...pages,...newPages]){
+ let s=read(k).replaceAll('60가지','64가지').replaceAll('60개','64개').replaceAll('60 free','64 free')
+ if(!/^(en-)?(qr|wifi)\.html$/.test(k))s=s.replace('<script src="qr.js"></script>','')
+ if(landing.slice(0,2).includes(k))s=s.replace('</head>','<link rel="alternate" hreflang="ja" href="'+home+'ja.html"></head>')
+ for(const [name,target] of assetMap)s=s.replace(new RegExp('((?:src|href)=")'+name.replace('.','\\.')+'(?:\\?v=\\d+)?"','g'),'$1'+target+'"')
+ write(k,s)
+}
+write('sitemap.xml',read('sitemap.xml').replace('</urlset>',newPages.map(k=>'<url><loc>'+home+k+'</loc></url>').join('\n')+'\n</urlset>'))
+console.log('Total pages',pages.length+newPages.length)
