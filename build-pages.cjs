@@ -14,7 +14,7 @@ const files = fs.readdirSync(dir)
 const html = files.filter(k=>k.endsWith('.html') && !/^google/.test(k) && k!=='404.html')
 const clean = s=>s.replace(/(^|\/)index\.html(?=$|[?#])/,'/').replace(/\.html(?=$|[?#])/,'')
 for(const k of html){
- const doc=read(k).replace(/href="([^"]+)"/g,(_,v)=>'href="'+((v.startsWith(origin+'/')||!v.includes(':'))?clean(v):v)+'"')
+ const doc=read(k).replace('23b89e049cfedca52e3c35868aac4a4c1e6f13e1','ec2ec80b79b3dedde6130b8bb405858d58b11d04').replace(/href="([^"]+)"/g,(_,v)=>'href="'+((v.startsWith(origin+'/')||!v.includes(':'))?clean(v):v)+'"')
  .replaceAll(origin+'/index.html',origin+'/')
  .replaceAll(/(property="og:url" content="[^"]+)\.html"/g,'$1"')
  write(k,doc)
