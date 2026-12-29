@@ -113,8 +113,9 @@ el('export').onclick=()=>{const a=document.createElement('a');a.download='toolpi
 write('index.html',read('index.html').replace('</head>',`<meta name='impact-site-verification' value='bfac243b-d534-41a4-8d62-0068a750376b'></head>`).replace('<strong>신규</strong>','<strong>추천</strong><a href="/ai">AI 도구 비교</a><a href="/deals">구독 할인 계산</a>'))
 write('_headers',read('_headers')+'\n/sitemap.xml\n  Content-Type: application/xml; charset=utf-8\n/income\n  X-Robots-Tag: noindex\n  Cache-Control: no-store\n')
 
+require('./journal.cjs')({fs,read,write,origin,html,page,measure})
 const urls = Array.from(read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1])
-if(urls.length!==148 || new Set(urls).size!==html.length) throw Error('Unexpected sitemap')
+if(urls.length!==164 || new Set(urls).size!==html.length) throw Error('Unexpected sitemap')
 for(const url of urls){
  const u=new URL(url), page=(u.pathname.slice(1)||'index')+'.html'
  const doc=read(page)
