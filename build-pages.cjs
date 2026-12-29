@@ -79,6 +79,7 @@ el('pair').innerHTML='<button id="reset">선택 해제</button><div class="grid"
 boxes.forEach(b=>b.onchange=compare);compare()`)
 
 page('deals','구독 할인과 손익분기점','몇 달 쓸지 선택하면 월 결제와 연간 선결제 중 총지출이 적은 쪽부터 보여드려요.',disclosure+
+'<aside aria-label="쿠팡 제휴 광고" style="border-left:5px solid #2456c5"><b>광고 · 쿠팡 파트너스</b><p style="color:#152741">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><a href="https://link.coupang.com/a/jRVeqKDy9c" data-brand="coupang" target="_blank" rel="sponsored nofollow noopener">쿠팡 골드박스 오늘의 할인 상품 보기 ↗</a></aside>'+
 '<div class="bar"><label>예상 사용 기간<select id="months">'+Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'" '+(i===11?'selected':'')+'>'+(i+1)+'개월</option>').join('')+'</select></label><label>정렬<select id="order"><option>절약액순</option><option>최소 지출순</option></select></label></div><div class="grid" id="list" aria-live="polite"></div><aside><h2>내 구독료로 계산</h2><p>같은 통화로 입력하세요. 연간 총액은 1년 치 선결제 금액이에요.</p><div class="bar"><label>월 요금<input type="number" min="0" id="mo" value="24000"></label><label>연간 총액<input type="number" min="0" id="yr" value="192000"></label></div><p><output id="result"></output></p></aside><p>공식 미국 달러 표시가 기준으로 세금과 환전 비용은 제외합니다. 연간 결제는 중도 해지 환급이 없다고 가정합니다. 한시 특가와 상시 연간 할인을 구분하며, 확인 후 14일이 지난 가격은 숨깁니다. 구매 전 공식 페이지에서 지역별 최종 금액을 확인하세요.</p><a href="/ai">업무별 도구 비교 →</a>',
  clicks+`
 const data=${JSON.stringify(pricing.map(([id,plan,m,y,scope,date])=>({name:catalog.find(c=>c[0]===id)[1]+' '+plan,m,y,scope,date,a:link(id)})))}
