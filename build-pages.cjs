@@ -254,6 +254,97 @@ write(newfile,searchJS)
 write('index.html',mainPage.replace(jsfile,newfile).replaceAll('68개','75개').replace('</head>',rssTag+'</head>'))
 write('income.html',read('income.html').replace('한국어 · 68개','한국어 · 75개').replace('length>=164','length>=172').replace('const probes=[',`const probes=[['업무 자동화','/automation',s=>s.includes('/auto-daily')],['자동화 사이트맵','/automation-sitemap.xml',s=>s.split('<loc>').length===9],['RSS','/rss.xml',s=>s.split('<item>').length===9],`))
 
+
+// Link tools by the next task, including when JavaScript is unavailable.
+const journeys=[
+['사진 제출','compress resize convert passport webp pixel clean mark aspect pdf'],
+['PDF 편집','pdf merge split'],
+['광고 운영','auto-daily ads roas lead-guide ad-report auto-leads auto-alert breakpoint margin'],
+['매출과 서류','quote trade vat price margin breakpoint percent'],
+['쇼핑 비교','unitprice discount shopping coupon-guide bundle-guide percent deals'],
+['지원서 점검','count bytes words space resume grade typing keyboard application-text'],
+['텍스트와 표','auto-clean auto-sheet unique diff space keyboard json'],
+['콘텐츠 기획','auto-brief auto-social ai count calendar playtime'],
+['월급과 근무일','shift wage week raise day calendar isoweek'],
+['날짜 계산','day anniv age ordinal epoch world calendar'],
+['이자와 할부','loan interest compound car percent'],
+['자동차 비용','gas mileage car splitbill'],
+['생활 단위','area unit shoe aspect'],
+['안내물 제작','qr wifi barcode card mark price'],
+['모임 준비','teams ladder wheel draw lot lunch splitbill reflex']]
+const aliases={compress:'이미지압축 jpg압축 용량줄이기 사진압축 kb',resize:'리사이즈 해상도 픽셀변경',pdf:'이미지pdf jpgpdf 사진을pdf로',merge:'pdf병합 pdf합치기 피디에프합치기',split:'pdf분할 pdf나누기',count:'자소서 글자수 문자수',bytes:'자소서 바이트계산기',ads:'cpc 클릭당비용',roas:'로아스 광고수익률','auto-daily':'광고성과 cpl 광고비보고서 CPA','auto-clean':'중복값삭제 엑셀중복값제거','auto-sheet':'스프레드시트 csv변환',margin:'마진계산기 판매가',vat:'부가가치세 공급가액',area:'제곱미터 평환산',qr:'큐알코드 큐알',shift:'알바시간',unitprice:'가성비 가격비교',day:'디데이 d-day',wheel:'돌림판',anniv:'커플 기념일 디데이',discount:'할인계산기'}
+const querySource='const tpAliases='+JSON.stringify(aliases)+';\n'+searchJS.replace('t.name+t.desc+t.id','t.name+t.desc+(tpAliases[t.id]||"")+t.id').replace('새 도구 34','새 도구 45')
+const qfile='directory-'+require('node:crypto').createHash('sha256').update(querySource).digest('hex').slice(0,12)+'.js'
+write(qfile,querySource)
+const nameOf=p=>read(p+'.html').match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1]||read(p+'.html').match(/<title>([^|·<]+)/)[1].trim()
+const related=new Map()
+for(let [category,ids] of journeys){
+ const a=ids.split(' ')
+ a.forEach((p,i)=>{
+ if(!related.has(p))related.set(p,new Set())
+ for(let step of [1,-1,2]){let q=a[(i+step+a.length)%a.length];if(q!==p)related.get(p).add(q)}
+ })
+}
+const followStyle='<style>.tpnext{margin:24px 0 16px;padding:20px 0;border-top:1px solid var(--line,#ddd);text-align:left}.tpnext h2{font-size:18px;margin:0 0 12px;letter-spacing:-.04em}.tpnext div{display:flex;gap:8px;flex-wrap:wrap}.tpnext a{font:inherit;font-weight:600;font-size:14px;display:block;padding:9px 13px;border:1px solid var(--line,#deded9);border-radius:8px;color:inherit;line-height:1.45}.tpnext a:hover,.tpnext a:focus{border-color:#f16528;color:#b64202}.tpnext a:last-child{font-weight:700}</style>'
+const quickLinks=a=>a.map(q=>'<a href="/'+q+'">'+nameOf(q)+' →</a>').join('')
+for(let [p,set] of related){
+ let s=read(p+'.html')
+ let a=[...set].filter(q=>!s.includes('href="/'+q+'"')&&!s.includes('href="'+q+'"')).slice(0,3)
+ if(a.length)s=s.replace('</head>',followStyle+'</head>').replace('</main>','<div class="tpnext"><h2>이어서 할 일</h2><div>'+quickLinks(a)+'</div></div></main>')
+ write(p+'.html',s)
+}
+const ids75=[...querySource.match(/const data=`([^`]+)`/)[1].split('\n').map(x=>x.split('|')[0]),'json','epoch','ordinal','isoweek','discount','aspect','unitprice','playtime',...desk.map(([k])=>'auto-'+k)]
+if(new Set(ids75).size!==75||ids75.some(id=>!related.has(id)))throw Error('Directory coverage '+ids75.filter(id=>!related.has(id)))
+const supplemental=ids75.slice(60)
+for(const p of supplemental){
+ const f=p+'.html'
+ const seen=function(p){try{const a=JSON.parse(localStorage.getItem('tprecent')||'[]');if(Array.isArray(a))localStorage.setItem('tprecent',JSON.stringify([p,...a.filter(x=>x!==p)].slice(0,12)))}catch{}}
+ write(f,read(f).replace('</body>','<script>('+seen.toString()+')('+JSON.stringify(p)+')</script></body>'))
+}
+const featured='<div class="tpnext"><h2>업무별 사용 가이드</h2><div>'+quickLinks(['photo-upload','application-text','ad-report','lead-guide','coupon-guide','bundle-guide'])+'</div></div>'
+write('index.html',read('index.html').replace(newfile,qfile).replace('</head>',followStyle+'</head>').replace(/<div id="grid">.*?<\/div>/s,()=>'<div id="grid">'+ids75.map(q=>'<a href="/'+q+'">'+nameOf(q)+'</a>').join('')+'</div>').replace('</main>',featured+'</main>'))
+for(const id of ids75)if(!read('index.html').includes('href="/'+id+'"'))throw Error('Missing tool '+id)
+
+const moneyHelp=`<section id="settlement"><h2>정산과 입금</h2><p class="sub">위에서 선택한 월 기준입니다. 예상과 확정은 수익 발생월에, 실입금은 통장에 찍힌 월에 입력하세요. 세 금액은 서로 합산하지 않습니다.</p><div id="settleRows"></div>
+<details><summary>수익원별 확인 순서</summary>
+<p><a href="https://adsense.google.com/" target="_blank" rel="noopener noreferrer"><b>AdSense ↗</b></a>　사이트에서 준비됨을 확인하고 광고 설정과 코드 설치, 실제 노출을 점검하세요. 홈의 예상 수입과 지급 → 지급 정보의 확정 잔액을 구분하세요.</p>
+<p><a href="https://partners.coupang.com/" target="_blank" rel="noopener noreferrer"><b>쿠팡 파트너스 ↗</b></a>　월간 보고서의 수익을 확인하고 취소·반품이 반영된 정산 내역과 비교하세요. 최종 승인과 대금 지급 정보 등록 여부를 확인하세요.</p>
+<p><a href="https://app.impact.com/" target="_blank" rel="noopener noreferrer"><b>Impact · HubSpot ↗</b></a>　제휴 승인 뒤 추적 링크로 발생한 실적만 확인하세요. 확정 수수료와 인출 가능한 잔액, 지급 설정을 차례로 확인하세요.</p>
+<p>클릭 수와 상품 판매액은 수수료가 아닙니다. 실입금에는 통장에 들어온 실제 금액과 통화를 사용하세요. 계좌번호나 인증 정보는 여기에 기록하지 마세요.</p></details></section>`
+let ledger=read('income.html')
+ledger=ledger.replace('<a href="#sites">','<a href="#settlement">정산과 입금</a><a href="#sites">').replace('<section id="ledger">',moneyHelp+'<section id="ledger">')
+.replace('원화 수익','원화 예상 수익').replace('달러 수익','달러 예상 수익').replace('수익원별 월 누계','수익원별 예상 누계')
+.replace('같은 월·수익원·통화로','공식 보고서에서 수동 입력 또는 CSV 가져오기로 관리합니다. 같은 월·단계·수익원·통화로')
+.replace('<form id="editor">','<form id="editor"><label>정산 단계<select id="phase"><option value="">예상·통계</option><option value="확정-">확정 수익</option><option value="입금-">실입금</option></select></label>')
+.replace('계좌나 회원 정보는 입력하지 마세요.','확정과 실입금은 수익원 앞에 확정- 또는 입금- 을 붙이세요. 예시로 2026-12,입금-쿠팡,KRW,15000 형식을 사용합니다. 계좌나 회원 정보는 입력하지 마세요.')
+.replace('function valid([m,s,c,v]){',`function valid([m,s,c,v]){
+ if(typeof s!=='string')return false
+ if(/^(확정|입금)-/.test(s)){s=s.slice(3);if(!sources.includes(s))return false}
+ `)
+.replace("$('month').value,$('brand').value,sources.includes", "$('month').value,(sources.includes($('brand').value)?$('phase').value:'')+$('brand').value,sources.includes")
+.replace("if(m===month&&c!=='COUNT')","if(m===month&&c!=='COUNT'&&sources.includes(s))")
+.replace("['brand','month','cur']","['brand','month','cur','phase']")
+.replace(" $('history').replaceChildren()",` $('phase').disabled=$('cur').disabled
+ if($('phase').disabled)$('phase').value=''
+ const box=$('settleRows');box.replaceChildren()
+ for(const stage of ['확정-','입금-']){
+ for(const currency of ['KRW','USD']){
+ let vals=sources.map(n=>[n,book[[m,stage+n,currency].join(',')]]).filter(x=>x[1]!=null)
+ let div=document.createElement('div');div.className='line'
+ let label=document.createElement('b');label.textContent=(stage==='확정-'?'확정 수익':'실입금')+' · '+currency
+ let value=document.createElement('div');value.className='right'
+ value.textContent=vals.length?fmt(Math.round(vals.reduce((n,x)=>n+x[1],0)*100)/100):'미집계'
+ let note=document.createElement('small');note.style.display='block';note.textContent=vals.map(([name,x])=>name+' '+fmt(x)).join(' · ')
+ value.append(note);div.append(label,value);box.append(div)
+ }}
+ $('history').replaceChildren()`)
+.replace('사이트 심사 중 · 승인 후 GA4 연결 상태 확인','사이트 심사 중 · 승인 후 광고 코드 설치 및 게재 확인')
+.replace('사이트맵 수집 오류 · 수동 색인 요청 한도 초과','사이트맵 보고서 처리 대기 · 실시간 파일 검사 3건 성공')
+.replace('신규 페이지 수집 요청 접수 · 반영 확인','전문관 8건 수집 요청 및 RSS 등록 완료 · 노출 확인')
+.replace('주소는 공개되어 있으며','장부는 별도 로그인이 없고 같은 사이트의 스크립트에서 접근 가능합니다. 주소는 공개되어 있으며')
+if(!ledger.includes("stage+n,currency")||!ledger.includes("value:'')+$('brand')"))throw Error('Payout controls missing')
+write('income.html',ledger)
+
 const urls = Array.from(read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1])
 if(urls.length!==172 || new Set(urls).size!==html.length) throw Error('Unexpected sitemap')
 for(const url of urls){
