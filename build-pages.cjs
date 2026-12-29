@@ -110,7 +110,7 @@ for(const id of ['month','brand','currency'])el(id).onchange=()=>{el('msg').text
 el('save').onclick=()=>{const v=el('amount').valueAsNumber;if(!el('month').value||!Number.isFinite(v)||!el('amount').validity.valid||v>1e12)return el('msg').textContent='월과 올바른 금액을 입력하세요.'
 try{localStorage.setItem(key,JSON.stringify({...data,[current()]:v}));view();el('msg').textContent='이 브라우저에 저장했어요.'}catch{el('msg').textContent='저장 실패'}}
 el('export').onclick=()=>{const a=document.createElement('a');a.download='toolpick.csv';a.href=URL.createObjectURL(new Blob(['\\uFEFF월,수익원,통화,금액\\n'+Object.entries(data).filter(([k,v])=>/^\\d{4}-\\d{2},[가-힣A-Za-z]+,(KRW|USD)$/.test(k)&&Number.isFinite(v)).map(([k,v])=>k+','+v).join('\\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};view()`,true)
-write('index.html',read('index.html').replace('<strong>신규</strong>','<strong>추천</strong><a href="/ai">AI 도구 비교</a><a href="/deals">구독 할인 계산</a>'))
+write('index.html',read('index.html').replace('</head>',`<meta name='impact-site-verification' value='bfac243b-d534-41a4-8d62-0068a750376b'></head>`).replace('<strong>신규</strong>','<strong>추천</strong><a href="/ai">AI 도구 비교</a><a href="/deals">구독 할인 계산</a>'))
 write('_headers',read('_headers')+'\n/sitemap.xml\n  Content-Type: application/xml; charset=utf-8\n/income\n  X-Robots-Tag: noindex\n  Cache-Control: no-store\n')
 
 const urls = Array.from(read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1])
