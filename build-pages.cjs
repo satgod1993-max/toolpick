@@ -181,7 +181,7 @@ function runDesk(k,example){
  el('copyDesk').disabled=!result.textContent
  }
  function reset(){input.value=example;if(el('start')){el('start').value=new Date(Date.now()+32400000).toISOString().slice(0,10);el('interval').value=2}if(el('threshold'))el('threshold').value=30;run()}
- el('demo').onclick=reset;el('go').onclick=run
+ el('demo').onclick=reset;el('go').onclick=()=>{run();window.tpMeasure?.('auto'+k,result.textContent?'run':'error')}
  function clear(){result.textContent='';status.textContent='';el('copyDesk').disabled=true}
  el('wipe').onclick=()=>{input.value='';clear();input.focus()}
  document.querySelectorAll('.desk input,.desk textarea').forEach(x=>x.oninput=clear)
@@ -207,6 +207,53 @@ for(const key of ['index','ai','deals','lead-guide','shopping','income']){
  const link='<a href="/automation">업무 자동화</a>'
  write(file,s.replace(anchor,key==='index'?anchor+link:key==='income'?anchor+"['업무 자동화','자료 일괄 처리 7종','/automation'],":'<aside>'+link+' · 보고서와 상담 자료를 한 번에 정리하세요.</aside>'+anchor))
 }
+
+// Build the public feed from the same tool descriptions as the directory.
+const learn=[
+['엑셀 중복 제거와 공백 정리','엑셀 표를 복사해 중복 행을 제거하고 각 셀의 앞뒤 공백을 정리하세요. 원래 순서대로 첫 행만 남깁니다.','같은 지역인데 왜 두 행이 남나요?','시흥과 방문이 적힌 행 두 개는 하나로 합쳐집니다. 시흥과 전화가 적힌 행은 두 번째 열이 달라 그대로 남아요. 연락처 한 열만 비교하려면 그 열만 복사해 별도로 점검하세요.','sheet','unique'],
+['CSV를 구글 시트용 표로 변환','쉼표로 구분한 CSV를 탭으로 나뉜 표로 변환하세요. 따옴표 안의 쉼표는 한 칸에 유지하고 열 수 오류도 확인합니다.','주소 안에 쉼표가 있어도 되나요?','검색,"시흥, 부천"을 넣으면 검색과 시흥, 부천 두 칸으로 나뉩니다. 결과를 복사한 뒤 시트에서 왼쪽 위 셀을 한 번 클릭해 붙여넣으세요. 셀 안에 줄바꿈이 있는 CSV는 먼저 한 줄로 정리하세요.','clean','clean'],
+['광고 보고서 자동 생성 · 매체별 문의당 비용 계산','네이버·메타·구글 광고비와 클릭 수, 문의 수를 붙여넣어 매체별 실적과 전체 문의당 비용(CPL)을 계산하세요.','전체 문의당 비용은 어떻게 계산하나요?','광고비 12만 원에 문의 12건, 8만 원에 8건, 5만 원에 0건이면 총 25만 원을 20건으로 나눠 12,500원입니다. 문의가 없었던 매체의 비용도 합산해야 실제 지출이 반영됩니다.','leads','lead-guide'],
+['상담 신청 중복 확인과 담당자 누락 검사','접수 번호와 담당자 두 열로 중복 배정과 빈칸을 확인하세요. 고객 연락처를 입력할 필요가 없습니다.','중복과 누락이 동시에 있으면 어떻게 보이나요?','A101,1팀과 A101, 두 줄이 있으면 중복 2건과 담당자 누락이 함께 표시됩니다. 원본에서 같은 신청의 재전송인지 확인한 뒤 담당자 한 명을 정하세요.','alert','auto-daily'],
+['미응답 문의 알림 문구 만들기','접수 후 대기 시간으로 상담 목록을 걸러 오래 기다린 순서대로 팀에 복사할 메시지를 만드세요.','30분을 기준으로 하면 어떤 건이 남나요?','12분, 30분, 47분을 기다린 세 건 중 47분과 30분 두 건이 이 순서로 남습니다. 점심시간을 빼고 관리한다면 실제 근무 시간에 해당하는 분만 입력하세요.','leads','auto-daily'],
+['AI 블로그 글쓰기 프롬프트 만들기','글 주제와 독자, 참고 자료를 입력하면 제목과 본문 구성을 요청할 수 있는 블로그 기획서가 완성됩니다.','어떤 자료를 넣어야 초안을 검토하기 쉬울까요?','견본주택 방문 안내라면 첫 줄에 방문 준비물, 둘째 줄에 첫 방문 고객을 적으세요. 운영 일정과 주차 안내는 확인한 자료에 나온 문구만 추가하고, 출처와 기준일을 함께 남기세요.','social','count'],
+['인스타그램 콘텐츠 캘린더 만들기','게시 주제마다 날짜를 배정한 일정표를 만드세요. 게시일, 주제, 검토 상태 세 열을 엑셀에 붙여넣을 수 있습니다.','주 2회 간격을 고정하려면 어떻게 하나요?','월요일과 목요일에 올린다면 두 묶음으로 나누세요. 월요일 주제는 월요일부터 7일 간격, 목요일 주제는 목요일부터 7일 간격으로 만든 뒤 시트에서 날짜순으로 정렬하세요.','brief','calendar']]
+const homeTitle='업무 자동화 전문관 · 엑셀 정리와 광고 보고서 등 무료 도구 7개'
+const listing=[['automation',homeTitle,'엑셀 중복 제거, CSV 변환, 매체별 광고 보고서, 상담 점검과 콘텐츠 기획까지 7가지 업무를 브라우저에서 처리하세요.'],...desk.map(([k],i)=>['auto-'+k,...learn[i].slice(0,2)])]
+const xmlSafe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const feed=origin+'/rss.xml'
+const rssTag='<link rel="alternate" type="application/rss+xml" title="툴픽 업무 자동화" href="'+feed+'">'
+write('rss.xml','<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>툴픽 업무 자동화</title><link>'+origin+'/</link><description>'+listing[0][2]+'</description><language>ko-KR</language>'+listing.map(([p,t,d],i)=>'<item><title>'+xmlSafe(t)+'</title><link>'+origin+'/'+p+'</link><guid isPermaLink="true">'+origin+'/'+p+'</guid><description>'+xmlSafe(i?[d,desk[i-1][3],learn[i-1][2],learn[i-1][3],desk[i-1][5],desk[i-1][6]].join(' '):[d,...desk.map(a=>a[1]+' — '+a[2])].join(' '))+'</description><pubDate>Tue, 29 Dec 2026 05:30:00 GMT</pubDate></item>').join('\n')+'</channel></rss>')
+write('automation-sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+listing.map(([p])=>'<url><loc>'+origin+'/'+p+'</loc></url>').join('\n')+'</urlset>')
+write('robots.txt',read('robots.txt').trim()+'\nSitemap: '+origin+'/automation-sitemap.xml\n')
+write('_headers',read('_headers')+'\n/automation-sitemap.xml\n  Content-Type: application/xml; charset=utf-8\n/rss.xml\n  Content-Type: application/rss+xml; charset=utf-8\n')
+for(const [i,[p,t,d]] of listing.entries()){
+ const file=p+'.html',url=origin+'/'+p
+ let s=read(file).replace(/<title>.*?<\/title>/,'<title>'+t+' | 툴픽</title>').replace(/(name="description" content=")[^"]*/,'$1'+d).replace(/(property="og:title" content=")[^"]*/,'$1'+t+' | 툴픽').replace(/(property="og:description" content=")[^"]*/,'$1'+d)
+ const crumb=['툴픽','업무 자동화',...(i?[desk[i-1][1]]:[])].map((name,n)=>({'@type':'ListItem',position:n+1,name,item:[origin+'/',origin+'/automation',url][n]}))
+ const graph=[{'@type':'BreadcrumbList',itemListElement:crumb},i?{'@type':'WebApplication',name:t,url,description:d,applicationCategory:'BusinessApplication',operatingSystem:'Web',offers:{'@type':'Offer',price:'0',priceCurrency:'KRW'}}:{'@type':'ItemList',itemListElement:listing.slice(1).map(([k,name],n)=>({'@type':'ListItem',position:n+1,url:origin+'/'+k,name}))}]
+ s=s.replace('</head>',rssTag+'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':graph})+'</script></head>')
+ if(i){
+ const [,,question,answer,next,ref]=learn[i-1],target=desk.find(a=>a[0]===next)
+ const second=read(ref+'.html').match(/<title>([^|<·]+)/)[1].trim()
+ s=s.replace('<div class="flow"><h2>매번','<div class="flow"><h2>'+question+'</h2><p>'+answer+'</p></div><div class="flow"><h2>매번').replace(/<a href="\/auto-[a-z]+">다음 도구.*?<\/a>/,'<div class="row"><a href="/auto-'+next+'">'+target[1]+' →</a><a href="/'+ref+'">'+second+' →</a></div>')
+ }else s=s.replace('</main>','<div class="flow"><a href="/rss.xml">업무 자동화 RSS</a></div></main>')
+ write(file,s)
+}
+for(const [key,to] of Object.entries({roas:3,ads:3,unique:1,clean:1,count:6,calendar:7,words:6,quote:4})){
+ const f=key+'.html'
+ write(f,read(f).replace('</main>','<div class="learn"><a href="/'+listing[to][0]+'">'+listing[to][1]+' →</a></div></main>'))
+}
+let mainPage=read('index.html')
+const jsfile=mainPage.match(/src="(directory-[a-f0-9]+\.js)"/)[1]
+const moreTools=desk.map(([k],i)=>({id:'auto-'+k,c:4,name:learn[i][0],desc:learn[i][1],k:'biz'}))
+const searchJS=read(jsfile).replace('shown=data.concat([','shown=data.concat(['+JSON.stringify(moreTools).slice(1,-1)+',').replace('href(t.id)',"(t.id.startsWith('auto-')?'/'+t.id:href(t.id))").replace('t.name+t.desc+t.id','t.name+t.desc+t.id+(t.id.startsWith("auto-")?"업무자동화":"")')
+new Function(searchJS)
+if(!searchJS.includes('auto-daily'))throw Error('Missing automation tools')
+const newfile='directory-'+require('node:crypto').createHash('sha256').update(searchJS).digest('hex').slice(0,12)+'.js'
+write(newfile,searchJS)
+write('index.html',mainPage.replace(jsfile,newfile).replaceAll('68개','75개').replace('</head>',rssTag+'</head>'))
+write('income.html',read('income.html').replace('한국어 · 68개','한국어 · 75개').replace('length>=164','length>=172').replace('const probes=[',`const probes=[['업무 자동화','/automation',s=>s.includes('/auto-daily')],['자동화 사이트맵','/automation-sitemap.xml',s=>s.split('<loc>').length===9],['RSS','/rss.xml',s=>s.split('<item>').length===9],`))
+
 const urls = Array.from(read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1])
 if(urls.length!==172 || new Set(urls).size!==html.length) throw Error('Unexpected sitemap')
 for(const url of urls){
