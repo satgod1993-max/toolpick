@@ -113,9 +113,102 @@ el('export').onclick=()=>{const a=document.createElement('a');a.download='toolpi
 write('index.html',read('index.html').replace('</head>',`<meta name='impact-site-verification' value='bfac243b-d534-41a4-8d62-0068a750376b'></head>`).replace('<strong>신규</strong>','<strong>추천</strong><a href="/ai">AI 도구 비교</a><a href="/deals">구독 할인 계산</a>'))
 write('_headers',read('_headers')+'\n/sitemap.xml\n  Content-Type: application/xml; charset=utf-8\n/income\n  X-Robots-Tag: noindex\n  Cache-Control: no-store\n')
 
+
+// Local batch tools. Examples use synthetic identifiers only.
+const desk=[
+['clean','엑셀 중복 행 정리','복사한 표의 앞뒤 공백과 중복 행을 제거합니다.','행 전체를 비교합니다. 열 순서와 대소문자가 다르면 서로 다른 행입니다.','지역\t관심 유형\n시흥\t방문\n 시흥 \t방문\n고양\t전화','같은 지역과 유형에 다른 고객이 있을 수 있어요. 고객별 자료에는 고유 접수 번호도 포함하세요.','새 행이 들어오면 접수 번호로 기존 행을 찾고, 처음 보는 번호만 원본과 분리한 시트에 추가하세요.','엑셀'],
+['sheet','구글 시트용 표 변환','줄마다 쉼표로 구분한 목록을 시트에 붙여넣기 좋은 표로 바꿉니다.','한 줄에 한 건씩 입력하세요. 쉼표가 들어간 값은 큰따옴표로 감싸세요.','날짜,채널,관심지역\n12/01,검색,"시흥, 부천"\n12/02,배너,고양','맨 앞의 0이나 날짜 표기가 중요하면 시트의 대상 열을 일반 텍스트 형식으로 설정한 다음 붙여넣으세요.','원본에서 열 이름을 고정하고 새 자료가 들어올 때마다 열 수를 확인하세요. 열 수가 다른 행은 검토용 시트로 분리하세요.','시트'],
+['daily','매체별 광고 보고서 만들기','광고비와 클릭, 문의 수를 합산해 공유용 보고서를 만듭니다.','매체명, 광고비(원), 클릭 수, 문의 수 순서입니다. 금액은 천 단위 쉼표 없이 입력하세요. 엑셀에서 네 열을 복사해도 됩니다.','네이버,120000,300,12\n메타,80000,200,8\n구글,50000,100,0','문의가 0건이면 문의당 비용은 계산할 수 없어요. 매체별 전환 집계 기간과 부가세 포함 여부도 통일하세요.','매일 같은 시간에 전날 확정된 행만 모으고 날짜와 매체 조합으로 기존 기록을 갱신하세요. 누락 매체가 있으면 보고서 발송을 멈추세요.','광고'],
+['leads','상담 신청 중복·누락 검사','접수 번호별로 담당자 누락과 중복 신청을 한 번에 찾습니다.','접수 번호, 담당자 별칭 순서로 입력하세요. 이름과 전화번호 대신 임의의 번호를 쓰세요.','A101,1팀\nA102,\nA101,2팀\nA103,1팀','중복된 접수 번호는 최초 접수와 재문의인지 먼저 구분하세요. 담당자가 다를 때는 두 팀 모두에게 연락이 가지 않게 조율하세요.','신청 폼에서 받은 접수 번호로 기존 상담을 조회하세요. 신규 접수만 배정하고, 담당자가 비어 있으면 검토함에 넣으세요.','고객 관리'],
+['alert','미응답 문의 알림 문구','대기 시간을 기준으로 확인이 늦어진 문의만 골라 팀 알림 문구를 만듭니다.','미응답 건만 접수 번호, 경과 시간(분) 순서로 입력하세요. 기준 시간과 같은 건도 포함합니다.','A101,12\nA102,30\nA103,47','팀 채팅에는 연락처 대신 접수 번호만 공유하세요. 여기서는 문구만 만들고 메시지를 발송하지 않습니다.','업무 시간 동안 미응답 목록을 주기적으로 조회하고, 기준을 넘긴 건은 알림을 한 번만 보내세요. 발송 시각을 기록해 중복을 막으세요.','고객 관리'],
+['brief','AI 블로그 글 기획서','주제와 독자를 입력해 글쓰기 도구에 전달할 요청문을 만듭니다.','첫 줄은 주제, 둘째 줄은 독자, 나머지 줄은 확인된 사실이나 참고할 자료입니다.','견본주택 방문 전 체크리스트\n처음 분양 상담을 받는 사람\n운영 시간과 주차 가능 여부는 방문 전 현장에 확인','생성한 글에서 가격, 혜택, 일정은 원문과 대조하세요. 실제 경험하지 않은 내용을 후기로 게시하지 마세요.','시트에서 검토할 주제를 골라 초안을 만들고 출처 확인과 승인 단계를 거친 글만 게시 대기 목록으로 옮기세요.','콘텐츠'],
+['social','인스타그램 게시 일정표','주제 목록에 시작일과 간격을 적용해 게시 계획표를 만듭니다.','한 줄에 한 주제씩 입력하세요. 게시일은 달력 기준으로 계산합니다.','이번 주 현장 소식\n방문 전 자주 묻는 질문\n상담 예약 안내','완성된 표는 기획용입니다. 자동 게시되지는 않아요. 휴일과 이미 예약한 게시물은 별도로 대조하세요.','게시일과 승인 상태를 함께 확인하고 승인된 글만 예약하세요. 게시 완료 후 결과 주소를 기록하면 같은 글의 재게시를 막을 수 있어요.','콘텐츠']]
+function transform(k,raw,opts={}){
+ const lines=raw.split(/\r?\n/).filter(x=>x.trim())
+ function need(ok,msg){if(!ok)throw Error(msg)}
+ need(raw.length<=160000,'16만 자 이내로 입력하세요.');need(lines.length&&lines.length<=3000,'1~3,000줄 사이로 입력하세요.')
+ const table=rows=>rows.map(r=>r.map(x=>/^[=+@\-]/.test(String(x).trim())?"'"+x:x).join('\t')).join('\n')
+ const split=(line,n,i)=>{let a=line.split(line.includes('\t')?'\t':',').map(x=>x.trim());need(a.length===n&&a[0],(i+1)+'번째 행의 열 개수와 첫 칸을 확인하세요.');return a}
+ const num=x=>{need(/^\d+$/.test(x)&&+x<=1e12,'숫자는 1조 이하의 정수로 입력하세요.');return +x}
+ if(k==='clean')return table([...new Set(lines.map(s=>s.split('\t').map(x=>x.trim()).join('\t')))].map(s=>s.split('\t')))
+ if(k==='sheet'){
+ let count=0
+ return table(lines.map((s,i)=>{let a=[],v='',quoted=false,end=false
+ for(let j=0;j<s.length;j++){let c=s[j]
+ if(quoted){if(c!=='"')v+=c;else if(s[j+1]==='"'){v+=c;j++}else{quoted=false;end=true}}
+ else if(c===','){a.push(v.trim());v='';end=false}
+ else if(c==='"'&&!v.trim()&&!end){v='';quoted=true}
+ else {need(c!=='"'&&(!end||!c.trim())&&c!=='\t','쉼표와 따옴표 위치를 확인하세요.');v+=c}}
+ a.push(v.trim());if(!i)count=a.length;need(!quoted&&a.length===count&&count>1,(i+1)+'번째 행의 쉼표 수와 따옴표를 확인하세요.');return a}))
+ }
+ if(k==='daily'){
+ const f=x=>x.toLocaleString('ko-KR'),row=(b,c,l)=>'비용 '+f(b)+'원 · 클릭 '+f(c)+'회 · 문의 '+f(l)+'건 · 문의당 '+(l?f(Math.round(b/l))+'원':'산출 불가')
+ let B=0,C=0,L=0
+ let report=lines.map((s,i)=>{let [name,...a]=split(s,4,i),[b,c,l]=a.map(num);B+=b;C+=c;L+=l;return '매체 '+name+'  |  '+row(b,c,l)})
+ return ['전체  |  '+row(B,C,L),'',...report].join('\n')
+ }
+ if(k==='leads'){let m=new Map;lines.forEach((s,i)=>{let [id,t]=split(s,2,i);if(!m.has(id))m.set(id,[]);m.get(id).push(t)})
+ return ['접수 번호 '+m.size+'개',...[...m].filter(([,a])=>a.length>1||a.includes('')).map(([id,a])=>'접수 '+id+' · '+[a.length>1?'중복 '+a.length+'건':'',a.includes('')?'담당자 누락':''].filter(Boolean).join(' / '))].join('\n')}
+ if(k==='alert'){let min=num(opts.threshold);let a=lines.map((s,i)=>{let [id,t]=split(s,2,i);return [id,num(t)]}).filter(r=>r[1]>=min).sort((a,b)=>b[1]-a[1]);return ['[미응답 확인] '+min+'분 이상 대기 '+a.length+'건',...a.map(([id,t])=>'접수 '+id+' · '+t+'분 대기')].join('\n')}
+ if(k==='brief'){need(lines.length>=2,'주제와 독자를 각각 한 줄에 적어주세요.');return ['독자 — '+lines[1],'주제 — '+lines[0],'제목 후보 3개와 핵심 질문별 소제목, 본문, 마지막 확인 목록 순으로 구성해 주세요.','제공된 자료만 근거로 사용하고 확인되지 않은 수치나 경험은 쓰지 마세요. 근거가 없으면 확인할 질문으로 남겨 주세요.',...lines.slice(2)].join('\n')}
+ let d=new Date(opts.start+'T00:00:00Z'),step=num(opts.interval)
+ need(Number.isFinite(+d)&&step>=1&&step<=365,'시작일과 1~365일 간격을 확인하세요.')
+ return table([['게시일','주제','상태'],...lines.map(s=>{need(d.getUTCFullYear()<=9999,'일정 범위를 줄여주세요.');let day=d.toISOString().slice(0,10);d.setUTCDate(d.getUTCDate()+step);return [day,s,'검토 전']})])
+}
+const deskStyle=`<style>
+.extra .desk{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}
+.extra .desk>*{min-width:0}.desk textarea,.desk pre{box-sizing:border-box;width:100%;min-height:185px;max-height:420px;overflow:auto;font:15px/1.75 ui-monospace,monospace;tab-size:12;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border:1px solid #dbdad6;border-radius:7px;background:#fff;margin:8px 0;resize:vertical;color:#20201e}
+.extra .desk pre{background:#f6f6f3;border-color:transparent}.extra .desk button{padding:9px 14px;cursor:pointer}.extra .desk input{max-width:100%;box-sizing:border-box}
+.extra .desk label,.extra .desk b{font-weight:700;color:#232220}.extra .desk a,.extra .work b{color:#ad400a}
+.extra .work{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:22px 0 36px}
+.extra .work a{display:flex;flex-direction:column;padding:21px;gap:10px;color:#222;border:1px solid #e3e1db;border-radius:10px}
+.extra .work a:hover,.extra .work a:focus{border-color:#e56015;text-decoration:none;background:#fffbf7}
+.work b{font-size:13px}.work span{font-weight:400;color:#62615c}.work strong{font-size:20px;letter-spacing:-.04em}.work i{margin-left:auto;color:#aa400a;font-style:normal}
+.extra .flow{border-top:1px solid #ddd;padding:22px 0;line-height:1.8}.extra .flow p{max-width:750px}.extra .flow a{color:#af4108}
+.extra .work a:last-child{grid-column:1/-1}.extra .desk small{color:#635f59}
+@media(max-width:800px){.extra .work{grid-template-columns:1fr 1fr}.extra .desk{grid-template-columns:1fr}}@media(max-width:530px){.extra .work{grid-template-columns:1fr}.extra .desk article{padding:16px}.desk textarea{font-size:16px}}
+</style>`
+const deskLink=(a,i)=>`<a href="/auto-${a[0]}"><b>0${i+1}　 /　 ${a[7]}</b><strong>${a[1]}</strong><span>${a[2]}</span><i>열기 ↗</i></a>`
+page('automation','업무 자동화 전문관','엑셀 정리부터 광고 보고서까지. 예시로 먼저 확인하고 내 자료로 바꿔 보세요.',deskStyle+
+'<h2>오늘 줄이고 싶은 일은?</h2><div class="work">'+desk.map(deskLink).join('')+'</div>'+
+'<aside><h2>분양 광고 담당자의 아침 점검 순서</h2><p>전날 매체별 실적을 보고서로 묶고, 상담 번호가 중복되거나 담당자가 없는 건을 확인하세요. 그다음 아직 답하지 못한 문의를 대기 시간순으로 정리하세요.</p><div class="row"><a href="/auto-daily">① 실적 정리</a><a href="/auto-leads">② 접수 검토</a><a href="/auto-alert">③ 미응답 확인</a></div></aside>'+
+'<div class="flow"><h2>자동으로 어디까지 처리하나요?</h2><p>여기에 붙여넣은 자료를 브라우저에서 일괄 처리합니다. 원본 파일은 바뀌지 않습니다. 외부 계정에서 자료를 가져오거나 메시지를 보내거나 예약 게시하지 않습니다.</p><p>각 도구 아래에 반복 작업을 연결할 때 필요한 조건과 중복 방지 방법을 적었습니다. 처음에는 예시 자료로 결과를 확인하세요.</p><a href="/lead-guide">문의 한 건의 적정 광고비 알아보기 →</a></div>','')
+function runDesk(k,example){
+ const input=el('source'),result=el('result'),status=el('notice')
+ function run(){
+ try{result.textContent=transform(k,input.value,{threshold:el('threshold')?.value,start:el('start')?.value,interval:el('interval')?.value});status.textContent='결과를 만들었습니다.'}
+ catch(e){result.textContent='';status.textContent=e.message}
+ el('copyDesk').disabled=!result.textContent
+ }
+ function reset(){input.value=example;if(el('start')){el('start').value=new Date(Date.now()+32400000).toISOString().slice(0,10);el('interval').value=2}if(el('threshold'))el('threshold').value=30;run()}
+ el('demo').onclick=reset;el('go').onclick=run
+ function clear(){result.textContent='';status.textContent='';el('copyDesk').disabled=true}
+ el('wipe').onclick=()=>{input.value='';clear();input.focus()}
+ document.querySelectorAll('.desk input,.desk textarea').forEach(x=>x.oninput=clear)
+ el('copyDesk').onclick=async()=>{try{await navigator.clipboard.writeText(result.textContent);status.textContent='복사했습니다.'}catch{let r=document.createRange();r.selectNodeContents(result);let s=window.getSelection();s.removeAllRanges();s.addRange(r);status.textContent='선택된 결과를 직접 복사하세요.'}}
+ reset()
+}
+for(const [i,[k,t,desc,how,example,caution,tip]] of desk.entries()){
+ const next=desk[(i+1)%desk.length]
+ const options=k==='alert'?'<label>기준 시간(분) <input id="threshold" type="number" min="0"></label>':k==='social'?'<div class="row"><label>시작일 <input id="start" type="date"></label><label>간격(일) <input id="interval" type="number" min="1" max="365"></label></div>':''
+ page('auto-'+k,t,desc,deskStyle+`<div class="row"><a href="/automation">← 업무 자동화 전문관</a><span>0${i+1} / 07</span></div>
+ <div class="desk"><article><label for="source">입력 자료</label><small>최대 3,000줄 · 16만 자</small><p>${how}</p>${options}<textarea id="source" autocomplete="off" spellcheck="false"></textarea><div class="row"><button class="primary" id="go">실행하기</button><button id="demo">예시 복원</button><button id="wipe">비우기</button></div></article>
+ <article><b>처리 결과</b><pre id="result" tabindex="0"></pre><div class="row"><button id="copyDesk">결과 복사</button><small role="status" id="notice"></small></div></article></div>
+ <aside><h2>확인할 점</h2><p>${caution}</p><p>이 도구는 붙여넣은 내용을 서버로 보내거나 저장하지 않습니다. 개인정보와 기밀 자료는 제외하세요.</p></aside>
+ <div class="flow"><h2>매번 반복한다면</h2><p>${tip}</p><p>외부 계정과 연결하거나 자동으로 전송하는 기능은 없습니다.</p><a href="/auto-${next[0]}">다음 도구　 ${next[1]} →</a></div>`,transform.toString()+';('+runDesk.toString()+')('+JSON.stringify(k)+','+JSON.stringify(example)+')')
+}
+
 require('./journal.cjs')({fs,read,write,origin,html,page,measure})
+
+for(const key of ['index','ai','deals','lead-guide','shopping','income']){
+ const file=key+'.html',s=read(file)
+ const anchor=key==='index'?'<div class="featurebar">':key==='income'?"const routes=[":'</main>'
+ if(!s.includes(anchor))throw Error('Missing entry '+key)
+ const link='<a href="/automation">업무 자동화</a>'
+ write(file,s.replace(anchor,key==='index'?anchor+link:key==='income'?anchor+"['업무 자동화','자료 일괄 처리 7종','/automation'],":'<aside>'+link+' · 보고서와 상담 자료를 한 번에 정리하세요.</aside>'+anchor))
+}
 const urls = Array.from(read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1])
-if(urls.length!==164 || new Set(urls).size!==html.length) throw Error('Unexpected sitemap')
+if(urls.length!==172 || new Set(urls).size!==html.length) throw Error('Unexpected sitemap')
 for(const url of urls){
  const u=new URL(url), page=(u.pathname.slice(1)||'index')+'.html'
  const doc=read(page)
