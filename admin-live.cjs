@@ -1,8 +1,8 @@
-// Toolpick-only, client-side, least-privilege Google reports. OAuth client ID is public;
-// access tokens and report values must never be stored or sent to a Toolpick server.
+// AllKitBox-only, client-side, least-privilege Google reports. OAuth client ID is public;
+// access tokens and report values must never be stored or sent to a AllKitBox server.
 const CONFIGURED_CLIENT_ID='20935068962-kkcvvu9jg3jk19aduvo30gh71c0h7g37.apps.googleusercontent.com' // Public web OAuth client ID, never a secret.
-const CONFIGURED_PROPERTY_ID='571749181' // Toolpick resource identifier; access is enforced by Google OAuth.
-const ORIGIN='https://toolpick-lab.pages.dev',HOST='toolpick-lab.pages.dev'
+const CONFIGURED_PROPERTY_ID='571749181' // AllKitBox resource identifier; access is enforced by Google OAuth.
+const ORIGIN=process.env.URL||'https://toolpick-lab.pages.dev',HOST=new URL(ORIGIN).hostname
 const MEASUREMENT='G-YLY9KD3NC1',PUB='pub-5292349498781829'
 const SCOPES={ga:'https://www.googleapis.com/auth/analytics.readonly',gsc:'https://www.googleapis.com/auth/webmasters.readonly',ads:'https://www.googleapis.com/auth/adsense.readonly'}
 const allowedHosts=['analyticsadmin.googleapis.com','analyticsdata.googleapis.com','www.googleapis.com','searchconsole.googleapis.com','adsense.googleapis.com']
@@ -61,7 +61,7 @@ function panel(){
  try{const c=JSON.parse(localStorage.getItem(configKey)||'{}');client.value=CONFIGURED_CLIENT_ID||(typeof c.client==='string'?c.client:'');prop.value=typeof c.property==='string'?c.property:''}catch{client.value=CONFIGURED_CLIENT_ID}
  if(CONFIGURED_CLIENT_ID){client.value=CONFIGURED_CLIENT_ID;client.readOnly=true}
  if(CONFIGURED_PROPERTY_ID){prop.value=CONFIGURED_PROPERTY_ID;prop.readOnly=true}
- if(configValid(client.value,prop.value)){get('gl-settings').open=false;status.textContent='연동 설정 완료 · 툴픽에 사용하는 Google 계정을 연결하세요.'}
+ if(configValid(client.value,prop.value)){get('gl-settings').open=false;status.textContent='연동 설정 완료 · 올킷박스에 사용하는 Google 계정을 연결하세요.'}
  if(CONFIGURED_CLIENT_ID&&CONFIGURED_PROPERTY_ID)get('gl-settings').hidden=true
  function saveConfig(){
  if(CONFIGURED_CLIENT_ID&&CONFIGURED_PROPERTY_ID)return configValid(CONFIGURED_CLIENT_ID,CONFIGURED_PROPERTY_ID)
@@ -105,7 +105,7 @@ function panel(){
  async function ga(g,access,property){
  const streams=await api('https://analyticsadmin.googleapis.com/v1beta/properties/'+property+'/dataStreams?pageSize=200',null,access)
  const stream=streams.dataStreams?.find(s=>s.webStreamData?.measurementId===MEASUREMENT&&s.webStreamData?.defaultUri?.replace(/\/$/,'')===ORIGIN)
- if(!stream)throw Error('입력한 속성에서 툴픽 현재 주소 및 측정 ID를 확인하지 못했습니다.')
+ if(!stream)throw Error('입력한 속성에서 올킷박스 현재 주소 및 측정 ID를 확인하지 못했습니다.')
  const yesterday=reportRequest(property,{startDate:'yesterday',endDate:'yesterday'},['activeUsers','screenPageViews','sessions'])
  const month=reportRequest(property,{startDate:daysAgo(0).slice(0,7)+'-01',endDate:'today'},['activeUsers'])
  const pages=reportRequest(property,{startDate:'7daysAgo',endDate:'yesterday'},['screenPageViews'],['pagePath'],10)
@@ -159,7 +159,7 @@ function panel(){
  if(!validRun(g))return
  const site=adsSite(sites)
  setText('gl-ad-state',adsStatus(site));setText('gl-ad-auto',site?.autoAdsEnabled===true?'켜짐':site?.autoAdsEnabled===false?'꺼짐':'확인 불가')
- if(!site){note('gl-ad-note',g,'툴픽 현재 사이트를 찾지 못해 수익을 조회하지 않았습니다.');return}
+ if(!site){note('gl-ad-note',g,'올킷박스 현재 사이트를 찾지 못해 수익을 조회하지 않았습니다.');return}
  const [today,month]=await Promise.allSettled([api(adReport('TODAY'),null,access),api(adReport('MONTH_TO_DATE'),null,access)])
  if(!validRun(g))return
  const t=today.status==='fulfilled'?adValues(today.value):[null,null,null,null],m=month.status==='fulfilled'?adValues(month.value):[null,null,null,null]
@@ -167,7 +167,7 @@ function panel(){
  setText('gl-ad-month',month.status==='fulfilled'?money(m[0]):'확인 불가')
  setText('gl-ad-impressions',today.status==='fulfilled'?fmt(t[2]):'확인 불가')
  setText('gl-ad-rpm',today.status==='fulfilled'?money(t[3]):'확인 불가')
- note('gl-ad-note',g,(today.status==='rejected'||month.status==='rejected'?'일부 보고서 확인 불가 · ':'')+'툴픽 사이트 필터 · USD · AdSense 계정 날짜 기준 · 예상 수익만. 준비됨은 실제 광고 노출과 별개입니다. 확정·입금은 사이트별로 분리 조회할 수 없어 아래 수동 장부를 유지합니다.')
+ note('gl-ad-note',g,(today.status==='rejected'||month.status==='rejected'?'일부 보고서 확인 불가 · ':'')+'올킷박스 사이트 필터 · USD · AdSense 계정 날짜 기준 · 예상 수익만. 준비됨은 실제 광고 노출과 별개입니다. 확정·입금은 사이트별로 분리 조회할 수 없어 아래 수동 장부를 유지합니다.')
  }
  async function update(){
  if(working||!token||Date.now()>=expires){if(!token||Date.now()>=expires)reset('Google 연결이 만료되었습니다. 다시 연결하세요.');return}
@@ -202,9 +202,9 @@ function panel(){
  window.addEventListener('pagehide',()=>reset('페이지를 벗어나 Google 조회 화면을 지웠습니다. 다시 연결할 수 있습니다.'))
  clear();ui()
 }
-const html=`<section id="google-live" aria-labelledby="gl-title"><div class="flex"><div><h2 id="gl-title">Google 실시간 연동</h2><p class="sub">툴픽 전용 · 읽기 전용 · 로그인한 브라우저에서만 조회</p></div><div class="flex"><button id="gl-connect" type="button" class="black">Google 계정 연결</button><button id="gl-refresh" type="button" disabled>새로고침</button><button id="gl-logout" type="button" disabled>연결 종료</button></div></div>
+const html=`<section id="google-live" aria-labelledby="gl-title"><div class="flex"><div><h2 id="gl-title">Google 실시간 연동</h2><p class="sub">올킷박스 전용 · 읽기 전용 · 로그인한 브라우저에서만 조회</p></div><div class="flex"><button id="gl-connect" type="button" class="black">Google 계정 연결</button><button id="gl-refresh" type="button" disabled>새로고침</button><button id="gl-logout" type="button" disabled>연결 종료</button></div></div>
 <p id="gl-status" role="status">초기 연동 설정과 Google 읽기 권한 동의가 필요합니다.</p>
-<details id="gl-settings" open><summary>최초 1회 연동 설정</summary><p class="sub">Google Cloud에서 만든 웹 애플리케이션 OAuth 클라이언트 ID(공개 식별자)와 툴픽 GA4 속성 ID를 입력하세요. 클라이언트 비밀키·API 키·비밀번호·토큰은 입력하지 마세요.</p><div class="gl-form"><label>OAuth 웹 클라이언트 ID<input id="gl-client" type="text" autocomplete="off" placeholder="…apps.googleusercontent.com"></label><label>GA4 속성 ID<input id="gl-property" type="text" inputmode="numeric" autocomplete="off" placeholder="숫자 속성 ID"></label><button type="button" id="gl-config">설정 저장</button></div><p><a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">Google Cloud OAuth 클라이언트 ↗</a> · <a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer">GA4 속성 관리 ↗</a></p></details>
+<details id="gl-settings" open><summary>최초 1회 연동 설정</summary><p class="sub">Google Cloud에서 만든 웹 애플리케이션 OAuth 클라이언트 ID(공개 식별자)와 올킷박스 GA4 속성 ID를 입력하세요. 클라이언트 비밀키·API 키·비밀번호·토큰은 입력하지 마세요.</p><div class="gl-form"><label>OAuth 웹 클라이언트 ID<input id="gl-client" type="text" autocomplete="off" placeholder="…apps.googleusercontent.com"></label><label>GA4 속성 ID<input id="gl-property" type="text" inputmode="numeric" autocomplete="off" placeholder="숫자 속성 ID"></label><button type="button" id="gl-config">설정 저장</button></div><p><a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">Google Cloud OAuth 클라이언트 ↗</a> · <a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer">GA4 속성 관리 ↗</a></p></details>
 <div class="gl-section"><h3>방문자 · Google Analytics</h3><div class="gl-cards"><div><small>전날 활성 사용자</small><b id="gl-ga-yesterday">미연결</b></div><div><small>이번 달 활성 사용자</small><b id="gl-ga-month">미연결</b></div><div><small>전날 페이지 조회</small><b id="gl-ga-views">미연결</b></div><div><small>전날 세션</small><b id="gl-ga-sessions">미연결</b></div><div><small>30분 활성 사용자 (스트림)</small><b id="gl-ga-real">미연결</b></div></div><p id="gl-ga-note" class="sub">Google 계정을 연결하면 조회합니다.</p><details><summary>최근 7일 인기 페이지</summary><div class="gl-table"><table><thead><tr><th>페이지</th><th>조회수</th></tr></thead><tbody id="gl-ga-pages"></tbody></table></div></details></div>
 <div class="gl-section"><h3>구글 검색 · Search Console</h3><div class="gl-cards"><div><small>최근 확정 7일 클릭</small><b id="gl-gsc-clicks">미연결</b></div><div><small>최근 확정 7일 노출</small><b id="gl-gsc-impressions">미연결</b></div><div><small>클릭률</small><b id="gl-gsc-ctr">미연결</b></div><div><small>홈페이지 색인</small><b id="gl-gsc-index">미연결</b></div></div><p id="gl-gsc-note" class="sub"></p><div class="gl-table"><table><thead><tr><th>사이트맵</th><th>API 처리 상태</th><th>마지막 읽기 (KST)</th><th>API 제출 URL 수</th><th>오류·경고</th></tr></thead><tbody id="gl-sitemaps"></tbody></table></div><p class="sub">Search Console API의 제출 URL 수는 개별 URL의 색인 등록 수가 아닙니다. 구글 실제 URL 테스트와도 별도입니다.</p></div>
 <div class="gl-section"><h3>광고 · Google AdSense</h3><div class="gl-cards"><div><small>사이트 승인 상태</small><b id="gl-ad-state">미연결</b></div><div><small>자동 광고 설정</small><b id="gl-ad-auto">미연결</b></div><div><small>오늘 예상 수익</small><b id="gl-ad-today">미연결</b></div><div><small>이번 달 예상 수익</small><b id="gl-ad-month">미연결</b></div><div><small>오늘 광고 노출</small><b id="gl-ad-impressions">미연결</b></div><div><small>오늘 페이지 RPM</small><b id="gl-ad-rpm">미연결</b></div></div><p id="gl-ad-note" class="sub"></p></div>
@@ -212,7 +212,7 @@ const html=`<section id="google-live" aria-labelledby="gl-title"><div class="fle
 <p class="sub">액세스 토큰과 조회 결과는 이 탭 메모리에서만 사용합니다. 탭 종료·연결 종료·인증 만료 시 조회 결과가 지워집니다. Google 권한을 완전히 해제하려면 <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Google 계정의 연결 관리</a>를 이용하세요.</p></section>`
 const css=`<style>#google-live h3{margin:0 0 12px;font-size:17px}.gl-section{border-top:1px solid #e7e5df;margin-top:18px;padding-top:16px}.gl-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}.gl-cards>div{min-width:0;border:1px solid #e7e5df;border-radius:9px;background:#faf9f6;padding:12px}.gl-cards small{display:block;color:#62625e}.gl-cards b{display:block;font-size:clamp(16px,2vw,22px);overflow-wrap:anywhere;margin-top:5px}.gl-table{overflow-x:auto;max-width:100%}.gl-table table{border-collapse:collapse;width:100%;font-size:13px}.gl-table td,.gl-table th{border-bottom:1px solid #e6e5df;padding:10px 7px;text-align:left;overflow-wrap:anywhere}.gl-table th{font-weight:650;background:#f6f6f3}.gl-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:9px;align-items:end}.gl-form input{min-width:0;width:100%}#gl-status{color:#a83c00;font-weight:600}#google-live a{text-decoration:underline;text-underline-offset:2px}#google-live .sub{overflow-wrap:anywhere} @media(max-width:670px){.gl-form{grid-template-columns:minmax(0,1fr)}.gl-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>`
 function install({read,write,origin}){
- if(origin!==ORIGIN)throw Error('Admin dashboard must use production canonical origin')
+ if(origin!==ORIGIN||!['https://toolpick-lab.pages.dev','https://allkitbox.cloud'].includes(origin))throw Error('Admin dashboard must use production canonical origin')
  const crypto=require('node:crypto')
  let doc=read('income.html')
  const script=Object.entries({ORIGIN,HOST,MEASUREMENT,PUB,SCOPES,allowedHosts,CONFIGURED_CLIENT_ID,CONFIGURED_PROPERTY_ID}).map(([key,v])=>'const '+key+'='+JSON.stringify(v)+';').join('\n')+'\n'+[configValid,reportRequest,gscRequest,adReport,num,fmt,money,sitemapRows,adsSite,adsStatus,adValues,gaValues,daysAgo,panel].map(f=>f.toString()).join('\n')+'\npanel();'
@@ -221,10 +221,10 @@ function install({read,write,origin}){
  write(filename,script)
  const hashes=[...doc.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>"'sha256-"+crypto.createHash('sha256').update(m[1]).digest('base64')+"'")
  if(hashes.length!==1)throw Error('Unexpected income inline scripts')
- const csp="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client "+hashes.join(' ')+"; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://accounts.google.com/gsi/ "+allowedHosts.map(h=>'https://'+h).join(' ')+"; frame-src https://accounts.google.com/gsi/; form-action 'none'; base-uri 'none'; object-src 'none';"
+ const csp="default-src 'none'; img-src 'self'; script-src 'self' https://accounts.google.com/gsi/client "+hashes.join(' ')+"; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://accounts.google.com/gsi/ "+allowedHosts.map(h=>'https://'+h).join(' ')+"; frame-src https://accounts.google.com/gsi/; form-action 'none'; base-uri 'none'; object-src 'none';"
  doc=doc.replace(/<meta http-equiv="Content-Security-Policy" content="[^"]+">/,'<meta http-equiv="Content-Security-Policy" content="'+csp.replace(/'/g,'&apos;')+'">')
  if(!doc.includes('analyticsdata.googleapis.com'))throw Error('Missing admin CSP')
- doc=doc.replace('</head>',css+'</head>').replace('<a href="#alerts">','<a href="#google-live">Google 연동</a><a href="#alerts">').replace('<section class="notice flex">',(CONFIGURED_CLIENT_ID&&CONFIGURED_PROPERTY_ID?html.replace('초기 연동 설정과 Google 읽기 권한 동의가 필요합니다.','연동 설정 완료 · 툴픽에 사용하는 Google 계정을 연결하세요.').replace('<details id="gl-settings" open>','<details id="gl-settings" hidden>'):html)+'<section class="notice flex">')
+ doc=doc.replace('</head>',css+'</head>').replace('<a href="#alerts">','<a href="#google-live">Google 연동</a><a href="#alerts">').replace('<section class="notice flex">',(CONFIGURED_CLIENT_ID&&CONFIGURED_PROPERTY_ID?html.replace('초기 연동 설정과 Google 읽기 권한 동의가 필요합니다.','연동 설정 완료 · 올킷박스에 사용하는 Google 계정을 연결하세요.').replace('<details id="gl-settings" open>','<details id="gl-settings" hidden>'):html)+'<section class="notice flex">')
 
  .replace('이 화면은 실시간 API에 연결되지 않았습니다.','위 Google 연동에서 조회한 값만 API 집계입니다. 기타 정산은 공식 보고서를 확인하세요.')
  .replace('월별 실적 관리','월별 수동 실적 관리').replace('원화 예상 수익','원화 수동 예상 수익').replace('달러 예상 수익','달러 수동 예상 수익')

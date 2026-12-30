@@ -101,8 +101,8 @@ const guides = {
   ]
 }
 const titles = {
- index:'툴픽 | 사진 압축·PDF 편집·글자 수 등 무료 도구 60개',
- en:'Toolpick | 60 free image, PDF, text and calculation tools',
+ index:'올킷박스 | 사진 압축·PDF 편집·글자 수 등 무료 도구 60개',
+ en:'AllKitBox | 60 free image, PDF, text and calculation tools',
  compress:'사진 용량 줄이기 | JPG 100KB·500KB·1MB 목표 압축',
  count:'글자 수 세기 | 공백 포함·제외와 단어 수',
  roas:'ROAS 계산기 | 광고비 대비 매출과 손익분기점 예시',
@@ -115,7 +115,7 @@ function enhance(html,k){
  const g=guides[id], i=en?7:0
  const title=(g?g[i]:titles[slug])
  if(title){
-  const value=title+(g||!['index','en'].includes(slug)?' · Toolpick':'')
+  const value=title+(g||!['index','en'].includes(slug)?' · AllKitBox':'')
   html=html.replace(/<title>.*?<\/title>/,'<title>'+value+'</title>').replace(/<meta property="og:title" content="[^"]*">/,'<meta property="og:title" content="'+value+'">')
  }
  if(g){
@@ -128,14 +128,14 @@ function enhance(html,k){
 for(const k of pages){
  if(!/^[a-z-]+\.html$/.test(k))throw Error('Unexpected filename')
  const page=fs.readFileSync(k,'utf8').replaceAll(base,home).replace('</head>','<meta name="google-adsense-account" content="ca-pub-5292349498781829"></head>')
- const meta = ['<meta property="og:type" content="website">','<meta property="og:site_name" content="Toolpick">','<meta property="og:url" content="'+(k==='index.html'?home:home+k)+'">']
+ const meta = ['<meta property="og:type" content="website">','<meta property="og:site_name" content="AllKitBox">','<meta property="og:url" content="'+(k==='index.html'?home:home+k)+'">']
  if(k==='index.html'){
   meta.push('<meta name="naver-site-verification" content="23b89e049cfedca52e3c35868aac4a4c1e6f13e1" />')
-  meta.push('<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:'툴픽',alternateName:'Toolpick',url:home,inLanguage:['ko','en']})+'</script>')
+  meta.push('<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:'올킷박스',alternateName:'AllKitBox',url:home,inLanguage:['ko','en']})+'</script>')
  }
  fs.writeFileSync(out+k,enhance(page,k).replace('</head>',meta.join('')+'</head>'))
 }
-for(const file of ['app.js','english.js','measure.js','style.css','kit.svg','qr.js','qr-license.txt','google4a61583c0d84bc26.html'])fs.copyFileSync(file,out+file)
+for(const file of ['allkitbox.svg','app.js','english.js','measure.js','style.css','kit.svg','qr.js','qr-license.txt','google4a61583c0d84bc26.html'])fs.copyFileSync(file,out+file)
 for(const name of ['app.js','english.js']){
  const file=out+name
  const js=fs.readFileSync(file,'utf8')
@@ -249,12 +249,12 @@ for(let i=0;i<3;i++){
   const path=id?localPath(id,i):landing[i], url=home+path
   const variants=languages.map((lang,j)=>'<link rel="alternate" hreflang="'+lang+'" href="'+home+(id?localPath(id,j):j?landing[j]:'')+'">').join('')
   const langs=languages.map((_,j)=>j===i?'':anchor(id?localPath(id,j):landing[j],['한국어','EN','日本語'][j])).join('')
-  const html='<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' · Toolpick</title><meta name="description" content="'+escapeText(desc)+'"><link rel="canonical" href="'+url+'">'+variants+'<meta property="og:title" content="'+title+'"><meta property="og:url" content="'+url+'"><meta property="og:description" content="'+escapeText(desc)+'"><meta name="google-adsense-account" content="ca-pub-5292349498781829"><link rel="stylesheet" href="style.css?v=7"></head><body class="studio"><header><div class="wrap row"><a class="logo" href="'+landing[i]+'">Toolpick</a>'+langs+'</div></header><main class="wrap">'+body+'</main><footer class="wrap"><div class="row">'+anchor(landing[i],l('전체 도구','All tools','ツール一覧'))+anchor(i?'en-privacy.html':'privacy.html',l('개인정보 처리 안내','Privacy','プライバシー (EN)'))+anchor(i?'en-contact.html':'contact.html',l('문의','Contact','お問い合わせ (EN)'))+'</div></footer><script src="measure.js?v=7"></script></body></html>'
+  const html='<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' · AllKitBox</title><meta name="description" content="'+escapeText(desc)+'"><link rel="canonical" href="'+url+'">'+variants+'<meta property="og:title" content="'+title+'"><meta property="og:url" content="'+url+'"><meta property="og:description" content="'+escapeText(desc)+'"><meta name="google-adsense-account" content="ca-pub-5292349498781829"><link rel="stylesheet" href="style.css?v=7"></head><body class="studio"><header><div class="wrap row"><a class="logo" href="'+landing[i]+'">AllKitBox</a>'+langs+'</div></header><main class="wrap">'+body+'</main><footer class="wrap"><div class="row">'+anchor(landing[i],l('전체 도구','All tools','ツール一覧'))+anchor(i?'en-privacy.html':'privacy.html',l('개인정보 처리 안내','Privacy','プライバシー (EN)'))+anchor(i?'en-contact.html':'contact.html',l('문의','Contact','お問い合わせ (EN)'))+'</div></footer><script src="measure.js?v=7"></script></body></html>'
   write(path,html)
   newPages.push(path)
  }
  const related=id=>'<div class="picks">'+ids.filter(k=>k!==id).map(k=>anchor(localPath(k,i),'<b>'+catalog[k][i][0]+'</b><span>'+catalog[k][i][1]+' →</span>')).join('')+'</div>'
- if(i===2)shell('','無料オンラインツール 日本語版','JSON整形、Unix時刻変換、年始からの日数とISO週番号をブラウザで確認できます。','<section class="intro"><small>TOOLPICK / 日本語</small><h1>日付とデータのツール</h1><p>入力したデータはブラウザ内で処理されます。登録は不要です。</p></section>'+related(''))
+ if(i===2)shell('','無料オンラインツール 日本語版','JSON整形、Unix時刻変換、年始からの日数とISO週番号をブラウザで確認できます。','<section class="intro"><small>ALLKITBOX / 日本語</small><h1>日付とデータのツール</h1><p>入力したデータはブラウザ内で処理されます。登録は不要です。</p></section>'+related(''))
  for(const id of ids){
   const [name,desc,h,p,q]=catalog[id][i]
   const json=id==='json',epoch=id==='epoch'
@@ -282,7 +282,7 @@ const guideLinks=tutorials.map(([slug,title,,category])=>anchor(slug+'.html','<s
 for(const [slug,title,desc,category,steps] of tutorials){
  const k=slug+'.html'
  const content=steps.map(([id,h,label,text],j)=>'<article><small>0'+(j+1)+'</small><h2>'+h+'</h2><p>'+text+'</p>'+anchor(id+'.html',label+' →')+'</article>').join('')
- write(k,'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' · 툴픽</title><meta name="description" content="'+desc+'"><link rel="canonical" href="'+home+k+'"><meta property="og:title" content="'+title+'"><meta property="og:url" content="'+home+k+'"><meta name="google-adsense-account" content="ca-pub-5292349498781829"><link rel="stylesheet" href="style.css?v=7"></head><body class="studio"><header><div class="wrap row"><a class="logo" href="/">Toolpick</a>'+anchor('index.html','전체 도구')+'</div></header><main class="wrap"><section class="intro"><small>'+category+' · 활용 가이드</small><h1>'+title+'</h1><p>'+desc+'</p></section><section class="work lessons">'+content+'</section></main><footer class="wrap"><div class="row">'+anchor('privacy.html','개인정보 처리 안내')+anchor('contact.html','문의')+'</div></footer><script src="measure.js?v=7"></script></body></html>')
+ write(k,'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' · 올킷박스</title><meta name="description" content="'+desc+'"><link rel="canonical" href="'+home+k+'"><meta property="og:title" content="'+title+'"><meta property="og:url" content="'+home+k+'"><meta name="google-adsense-account" content="ca-pub-5292349498781829"><link rel="stylesheet" href="style.css?v=7"></head><body class="studio"><header><div class="wrap row"><a class="logo" href="/">AllKitBox</a>'+anchor('index.html','전체 도구')+'</div></header><main class="wrap"><section class="intro"><small>'+category+' · 활용 가이드</small><h1>'+title+'</h1><p>'+desc+'</p></section><section class="work lessons">'+content+'</section></main><footer class="wrap"><div class="row">'+anchor('privacy.html','개인정보 처리 안내')+anchor('contact.html','문의')+'</div></footer><script src="measure.js?v=7"></script></body></html>')
  newPages.push(k)
  for(const [id] of steps)write(id+'.html',read(id+'.html').replace('</main>','<div class="learn">'+anchor(k,'활용 가이드 · '+title+' →')+'</div></main>'))
 }
@@ -295,7 +295,7 @@ for(const [i,f] of ['app.js','english.js'].entries()){
  const k=landing[i],quick=ids.map(id=>anchor(localPath(id,i),catalog[id][i][0])).join('')
  write(k,read(k).replace('<div id="quick">','<div class="newlinks"><strong>'+(i?'New':'신규')+'</strong>'+quick+'</div><div id="quick">')
  .replace('<a class="lang"', '<a class="lang" href="ja.html" lang="ja">JA</a><a class="lang"')
- .replace('</section><section id="tool"',(i?'':'<section class="manual"><h2>툴픽 활용 가이드</h2><div class="picks">'+guideLinks+'</div></section>')+'</section><section id="tool"'))
+ .replace('</section><section id="tool"',(i?'':'<section class="manual"><h2>올킷박스 활용 가이드</h2><div class="picks">'+guideLinks+'</div></section>')+'</section><section id="tool"'))
 }
 write('measure.js',read('measure.js').replace('say=(ko,us)=>en?us:ko',
  'say=(ko,us)=>document.documentElement.lang==="ja"?({"Decline":"拒否","Allow":"許可","Analytics choice":"アクセス解析","Analytics settings":"アクセス解析の設定"}[us]||"アクセス解析を許可しますか？ Google Analytics がクッキーと端末情報を使って閲覧、ツール利用、エラーを集計します。入力内容は送信しません。ページ下部で変更できます。"):en?us:ko'))

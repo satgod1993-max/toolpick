@@ -4,7 +4,9 @@ const fs = require('node:fs')
 const host = new URL(process.env.TOOLPICK_ORIGIN || process.env.CF_PAGES_URL)
 if(!host.hostname.endsWith('.pages.dev') || host.protocol!=='https:') throw Error('Expected an HTTPS Pages origin')
 const domain = host.hostname.split('.').slice(-3).join('.')
-const origin = 'https://'+domain
+// Switch only after the custom domain serves Pages over HTTPS.
+const migrated = false
+const origin = migrated ? 'https://allkitbox.cloud' : 'https://'+domain
 process.env.URL = origin
 require('./build-netlify.cjs')
 const dir = 'public/'
@@ -35,9 +37,9 @@ for(const k of files.filter(k=>/^(app|english)(-[a-f0-9]+)?\.js$/.test(k))){
 }
 write('_headers',headers+'\n/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  Permissions-Policy: geolocation=(), microphone=(), camera=()\n')
 write('sitemap.xml',read('sitemap.xml').replaceAll(/\.html<\/loc>/g,'</loc>'))
-write('404.html','<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>페이지를 찾을 수 없어요 · Toolpick</title><style>body{font:18px/1.7 system-ui;margin:12vh auto;padding:24px;max-width:580px;color:#182440}a{color:#2454db}</style><h1>페이지를 찾을 수 없어요</h1><p>주소를 확인하거나 툴픽에서 필요한 도구를 찾아보세요.</p><a href="/">툴픽 홈</a> · <a href="/en">English</a> · <a href="/ja">日本語</a></html>')
+write('404.html','<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>페이지를 찾을 수 없어요 · AllKitBox</title><style>body{font:18px/1.7 system-ui;margin:12vh auto;padding:24px;max-width:580px;color:#182440}a{color:#2454db}</style><h1>페이지를 찾을 수 없어요</h1><p>주소를 확인하거나 올킷박스에서 필요한 도구를 찾아보세요.</p><a href="/">올킷박스 홈</a> · <a href="/en">English</a> · <a href="/ja">日本語</a></html>')
 
-// Toolpick guides. Only approved public tracking URLs belong here. Never put keys in this file.
+// AllKitBox guides. Only approved public tracking URLs belong here. Never put keys in this file.
 const partners = {}
 const catalog = [
  ['chatgpt','ChatGPT','문서','chatgpt.com','광고 보고서 초안','표를 첨부하고 전주 대비 증감과 원인을 나눠 달라고 요청하세요.','전환율과 합계는 원본 표에서 다시 확인하세요.'],
@@ -57,7 +59,7 @@ const measure=files.find(k=>/^measure-[a-f0-9]+\.js$/.test(k))
 const css=`*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#152741;font:16px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}header,main,footer,#consentBox{width:min(1080px,92%);margin:auto}header,nav,.row,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding:21px 0;justify-content:space-between}header>a{font-size:23px;letter-spacing:-1px}nav{font-size:14px}a{color:#2456c5;text-decoration:none;font-weight:700}a:hover{text-decoration:underline}section{border-radius:24px;padding:clamp(20px,4vw,42px);background:#132d54;color:white;margin:10px 0 24px}section small{color:#83e4ce;letter-spacing:2px;font-weight:800}h1{font-size:clamp(28px,4vw,42px);margin:6px 0;line-height:1.3;letter-spacing:-1px}section p{color:#d4dff0;margin:10px 0 0}h2,h3,p{margin:8px 0}h2{font-size:22px}h3{font-size:18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:18px 0}article,aside,#consentBox{background:white;border:1px solid #dee5f0;border-radius:18px;padding:22px}article{display:flex;flex-direction:column;gap:5px}article a{margin-top:auto;padding-top:12px}article small,footer,aside p{color:#536781}article b{color:#08745f;font-size:14px}article strong,output{font-size:23px;color:#124dc0;font-weight:800}button,input,select{border-radius:10px;border:1px solid #ccd7e8;padding:10px 13px;font:inherit;color:inherit;background:white;max-width:100%;min-width:0}button,select{cursor:pointer}button:hover,button[aria-pressed=true],button.primary{background:#215cd9;color:white}.bar>*{flex:1 1 145px}.bar input,.bar select{width:100%}aside{margin:16px 0}footer{padding:30px 0;font-size:14px}.row{gap:8px}label{font-size:14px}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}[hidden]{display:none!important}#result{white-space:pre-line}#consentBox{margin-bottom:18px}small{font-size:14px}summary{cursor:pointer}`
 function page(key,title,description,body,script,ledger=false){
  new Function(script)
- const doc=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | 툴픽</title><meta name="description" content="${description}">${ledger?'<meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;; script-src &apos;unsafe-inline&apos;; form-action &apos;none&apos;; base-uri &apos;none&apos;">':'<link rel="canonical" href="'+origin+'/'+key+'">'}<style>${css}</style></head><body><header><a href="/">Toolpick</a><nav><a href="/ai">AI 비교</a><a href="/deals">구독 할인</a><a href="/">무료 도구</a></nav></header><main><section><small>TOOLPICK　/　${ledger?'LOCAL':key.toUpperCase()}</small><h1>${title}</h1><p>${description}</p></section>${body}</main><footer><div class="row"><a href="/privacy">개인정보 안내</a><a href="/contact">오류 제보</a></div></footer>${ledger?'':'<script src="/'+measure+'"></script>'}<script>const el=id=>document.getElementById(id);\n${script}</script></body></html>`
+ const doc=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | 올킷박스</title><meta name="description" content="${description}">${ledger?'<meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;; script-src &apos;unsafe-inline&apos;; form-action &apos;none&apos;; base-uri &apos;none&apos;">':'<link rel="canonical" href="'+origin+'/'+key+'">'}<style>${css}</style></head><body><header><a href="/">AllKitBox</a><nav><a href="/ai">AI 비교</a><a href="/deals">구독 할인</a><a href="/">무료 도구</a></nav></header><main><section><small>ALLKITBOX　/　${ledger?'LOCAL':key.toUpperCase()}</small><h1>${title}</h1><p>${description}</p></section>${body}</main><footer><div class="row"><a href="/privacy">개인정보 안내</a><a href="/contact">오류 제보</a></div></footer>${ledger?'':'<script src="/'+measure+'"></script>'}<script>const el=id=>document.getElementById(id);\n${script}</script></body></html>`
  write(key+'.html',doc)
  if(!ledger){html.push(key+'.html');write('sitemap.xml',read('sitemap.xml').replace('</urlset>','<url><loc>'+origin+'/'+key+'</loc></url>\n</urlset>'))}
 }
@@ -66,7 +68,7 @@ const link=id=>{
  if(!/^https:\/\/[^"<>\s]+$/.test(url))throw Error('Invalid link')
  return '<a target="_blank" data-brand="'+id+'" href="'+url+'" rel="noopener '+(partners[id]?'sponsored':'')+'">'+(partners[id]?'제휴 링크로 이동':'공식 사이트 보기')+' ↗</a>'
 }
-const disclosure=Object.keys(partners).length?'<aside>광고 · 제휴 링크를 통해 결제하면 툴픽이 수수료를 받습니다.</aside>':''
+const disclosure=Object.keys(partners).length?'<aside>광고 · 제휴 링크를 통해 결제하면 올킷박스이 수수료를 받습니다.</aside>':''
 const clicks=`document.addEventListener('click',e=>{const a=e.target.closest('a[data-brand]');if(a&&typeof window.gtag==='function')window.gtag('event','partner_visit',{partner_id:a.dataset.brand,source_page:location.pathname})})`
 page('ai','업무별 AI 도구 비교','글쓰기부터 영상 편집, 영업 자동화까지. 두 도구를 골라 같은 업무에 어떻게 쓰이는지 비교하세요.',disclosure+
  '<div class="row" id="filters">'+['전체',...new Set(catalog.map(c=>c[2]))].map((c,i)=>'<button aria-pressed="'+(!i)+'">'+c+'</button>').join('')+'</div><aside id="pair" aria-live="polite">비교할 도구를 최대 2개 선택하세요.</aside><div class="grid">'+catalog.map(([id,name,cat,url,title,how,warn])=>`<article data-cat="${cat}"><div class="row"><b>${cat}</b><label><input type="checkbox" aria-label="${name} 비교"> 비교</label></div><h2>${name}</h2><h3>${title}</h3><p>${how}</p><small>${warn}</small>${link(id)}</article>`).join('')+'</div><aside><h2>첫 테스트는 같은 예시로</h2><p>가상의 광고비 20만 원과 매출 70만 원을 주고 ROAS와 개선안 2개를 요청해 보세요. 정답은 350%예요. 숫자가 맞는지, 자료에 없는 원인을 단정하지 않는지 비교하세요. 실제 고객 정보는 지우세요.</p><a href="/roas">ROAS 계산기로 검산하기 →</a></aside><p>선정 기준은 업무 단계와 결과물입니다. 자동화와 고객 관리에 함께 쓰는 서비스도 포함했습니다. 표시 순서는 성능 순위가 아닙니다.</p>',
@@ -109,7 +111,7 @@ function view(){
 for(const id of ['month','brand','currency'])el(id).onchange=()=>{el('msg').textContent='';view()}
 el('save').onclick=()=>{const v=el('amount').valueAsNumber;if(!el('month').value||!Number.isFinite(v)||!el('amount').validity.valid||v>1e12)return el('msg').textContent='월과 올바른 금액을 입력하세요.'
 try{localStorage.setItem(key,JSON.stringify({...data,[current()]:v}));view();el('msg').textContent='이 브라우저에 저장했어요.'}catch{el('msg').textContent='저장 실패'}}
-el('export').onclick=()=>{const a=document.createElement('a');a.download='toolpick.csv';a.href=URL.createObjectURL(new Blob(['\\uFEFF월,수익원,통화,금액\\n'+Object.entries(data).filter(([k,v])=>/^\\d{4}-\\d{2},[가-힣A-Za-z]+,(KRW|USD)$/.test(k)&&Number.isFinite(v)).map(([k,v])=>k+','+v).join('\\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};view()`,true)
+el('export').onclick=()=>{const a=document.createElement('a');a.download='allkitbox.csv';a.href=URL.createObjectURL(new Blob(['\\uFEFF월,수익원,통화,금액\\n'+Object.entries(data).filter(([k,v])=>/^\\d{4}-\\d{2},[가-힣A-Za-z]+,(KRW|USD)$/.test(k)&&Number.isFinite(v)).map(([k,v])=>k+','+v).join('\\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};view()`,true)
 write('index.html',read('index.html').replace('</head>',`<meta name='impact-site-verification' value='bfac243b-d534-41a4-8d62-0068a750376b'></head>`).replace('<strong>신규</strong>','<strong>추천</strong><a href="/ai">AI 도구 비교</a><a href="/deals">구독 할인 계산</a>'))
 write('_headers',read('_headers')+'\n/sitemap.xml\n  Content-Type: application/xml; charset=utf-8\n/income\n  X-Robots-Tag: noindex\n  Cache-Control: no-store\n')
 
@@ -223,15 +225,15 @@ const homeTitle='업무 자동화 전문관 · 엑셀 정리와 광고 보고서
 const listing=[['automation',homeTitle,'엑셀 중복 제거, CSV 변환, 매체별 광고 보고서, 상담 점검과 콘텐츠 기획까지 7가지 업무를 브라우저에서 처리하세요.'],...desk.map(([k],i)=>['auto-'+k,...learn[i].slice(0,2)])]
 const xmlSafe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const feed=origin+'/rss.xml'
-const rssTag='<link rel="alternate" type="application/rss+xml" title="툴픽 업무 자동화" href="'+feed+'">'
-write('rss.xml','<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>툴픽 업무 자동화</title><link>'+origin+'/</link><description>'+listing[0][2]+'</description><language>ko-KR</language>'+listing.map(([p,t,d],i)=>'<item><title>'+xmlSafe(t)+'</title><link>'+origin+'/'+p+'</link><guid isPermaLink="true">'+origin+'/'+p+'</guid><description>'+xmlSafe(i?[d,desk[i-1][3],learn[i-1][2],learn[i-1][3],desk[i-1][5],desk[i-1][6]].join(' '):[d,...desk.map(a=>a[1]+' — '+a[2])].join(' '))+'</description><pubDate>Tue, 29 Dec 2026 05:30:00 GMT</pubDate></item>').join('\n')+'</channel></rss>')
+const rssTag='<link rel="alternate" type="application/rss+xml" title="올킷박스 업무 자동화" href="'+feed+'">'
+write('rss.xml','<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>올킷박스 업무 자동화</title><link>'+origin+'/</link><description>'+listing[0][2]+'</description><language>ko-KR</language>'+listing.map(([p,t,d],i)=>'<item><title>'+xmlSafe(t)+'</title><link>'+origin+'/'+p+'</link><guid isPermaLink="true">'+origin+'/'+p+'</guid><description>'+xmlSafe(i?[d,desk[i-1][3],learn[i-1][2],learn[i-1][3],desk[i-1][5],desk[i-1][6]].join(' '):[d,...desk.map(a=>a[1]+' — '+a[2])].join(' '))+'</description><pubDate>Tue, 29 Dec 2026 05:30:00 GMT</pubDate></item>').join('\n')+'</channel></rss>')
 write('automation-sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+listing.map(([p])=>'<url><loc>'+origin+'/'+p+'</loc></url>').join('\n')+'</urlset>')
 write('robots.txt',read('robots.txt').trim()+'\nSitemap: '+origin+'/automation-sitemap.xml\n')
 write('_headers',read('_headers')+'\n/automation-sitemap.xml\n  Content-Type: application/xml; charset=utf-8\n/rss.xml\n  Content-Type: application/rss+xml; charset=utf-8\n')
 for(const [i,[p,t,d]] of listing.entries()){
  const file=p+'.html',url=origin+'/'+p
- let s=read(file).replace(/<title>.*?<\/title>/,'<title>'+t+' | 툴픽</title>').replace(/(name="description" content=")[^"]*/,'$1'+d).replace(/(property="og:title" content=")[^"]*/,'$1'+t+' | 툴픽').replace(/(property="og:description" content=")[^"]*/,'$1'+d)
- const crumb=['툴픽','업무 자동화',...(i?[desk[i-1][1]]:[])].map((name,n)=>({'@type':'ListItem',position:n+1,name,item:[origin+'/',origin+'/automation',url][n]}))
+ let s=read(file).replace(/<title>.*?<\/title>/,'<title>'+t+' | 올킷박스</title>').replace(/(name="description" content=")[^"]*/,'$1'+d).replace(/(property="og:title" content=")[^"]*/,'$1'+t+' | 올킷박스').replace(/(property="og:description" content=")[^"]*/,'$1'+d)
+ const crumb=['올킷박스','업무 자동화',...(i?[desk[i-1][1]]:[])].map((name,n)=>({'@type':'ListItem',position:n+1,name,item:[origin+'/',origin+'/automation',url][n]}))
  const graph=[{'@type':'BreadcrumbList',itemListElement:crumb},i?{'@type':'WebApplication',name:t,url,description:d,applicationCategory:'BusinessApplication',operatingSystem:'Web',offers:{'@type':'Offer',price:'0',priceCurrency:'KRW'}}:{'@type':'ItemList',itemListElement:listing.slice(1).map(([k,name],n)=>({'@type':'ListItem',position:n+1,url:origin+'/'+k,name}))}]
  s=s.replace('</head>',rssTag+'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':graph})+'</script></head>')
  if(i){
@@ -375,3 +377,14 @@ for(const url of urls){
 console.log('Verified '+urls.length+' Cloudflare Pages URLs on '+origin)
 
 write('sitemap.txt',urls.join('\n')+'\n')
+
+for(const file of fs.readdirSync(dir).filter(f=>f.endsWith('.html')&&!f.startsWith('google'))){
+ const doc=read(file)
+ if(/툴픽|Toolpick|TOOLPICK/.test(doc))throw Error('Old branding: '+file)
+  const marked=doc.replace(/(<a [^>]*class="logo"[^>]*>|<header><a href="\/">|<nav><strong>)AllKitBox/g,'$1<img width="24" height="24" style="vertical-align:middle;margin-right:5px" src="/allkitbox.svg" alt="">AllKitBox')
+ const final=marked.includes('rel="icon"')?marked:marked.replace('<title>','<link rel="icon" href="/allkitbox.svg" type="image/svg+xml"><title>')
+ if(!final.includes('rel="icon"'))throw Error('Missing favicon: '+file)
+ if(final!==doc)write(file,final)
+}
+if(!fs.existsSync(dir+'allkitbox.svg'))throw Error('Missing icon')
+// Configure hostname-specific redirects in Cloudflare Bulk Redirects after HTTPS activation.

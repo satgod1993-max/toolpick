@@ -93,7 +93,7 @@ function generate({page,read,write,origin}){
   const script=id==='utm'?campaignUrls.toString()+';('+runUtm.toString()+')('+JSON.stringify(t)+','+JSON.stringify(fields)+')':buildSignature.toString()+';('+runSig.toString()+')('+JSON.stringify(t)+','+JSON.stringify(lang)+')'
   page(key,t[0],t[1],id==='utm'?utmBody(t,lang):sigBody(t,lang),script)
   let doc=read(key+'.html').replace('lang="ko"','lang="'+lang+'"').replace(/<nav>.*?<\/nav>/,'<nav><a href="/'+id+'">한국어</a><a href="/en-'+id+'">English</a><a href="'+(lang==='en'?'/en':'/')+'">'+(lang==='en'?'All tools':'전체 도구')+'</a></nav>').replace('</head>','<link rel="alternate" hreflang="ko" href="'+origin+'/'+id+'"><link rel="alternate" hreflang="en" href="'+origin+'/en-'+id+'"></head>')
-  if(lang==='en')doc=doc.replace(' | 툴픽',' | Toolpick').replace('<header><a href="/">','<header><a href="/en">').replace('<a href="/privacy">개인정보 안내</a><a href="/contact">오류 제보</a>','<a href="/en-privacy">Privacy</a><a href="/en-contact">Contact</a>')
+  if(lang==='en')doc=doc.replace(' | 올킷박스',' | AllKitBox').replace('<header><a href="/">','<header><a href="/en">').replace('<a href="/privacy">개인정보 안내</a><a href="/contact">오류 제보</a>','<a href="/en-privacy">Privacy</a><a href="/en-contact">Contact</a>')
   write(key+'.html',doc)
  }
 }
