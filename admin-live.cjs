@@ -1,6 +1,7 @@
 // Toolpick-only, client-side, least-privilege Google reports. OAuth client ID is public;
 // access tokens and report values must never be stored or sent to a Toolpick server.
-const CONFIGURED_CLIENT_ID='' // Google Web OAuth client, if configured. Never a client secret.
+const CONFIGURED_CLIENT_ID='20935068962-kkcvvu9jg3jk19aduvo30gh71c0h7g37.apps.googleusercontent.com' // Public web OAuth client ID, never a secret.
+const CONFIGURED_PROPERTY_ID='571749181' // Toolpick resource identifier; access is enforced by Google OAuth.
 const ORIGIN='https://toolpick-lab.pages.dev',HOST='toolpick-lab.pages.dev'
 const MEASUREMENT='G-YLY9KD3NC1',PUB='pub-5292349498781829'
 const SCOPES={ga:'https://www.googleapis.com/auth/analytics.readonly',gsc:'https://www.googleapis.com/auth/webmasters.readonly',ads:'https://www.googleapis.com/auth/adsense.readonly'}
@@ -59,8 +60,11 @@ function panel(){
  function reset(message){generation++;clearTimeout(expiryTimer);token=null;expires=0;granted.clear();working=false;clear();status.textContent=message;ui()}
  try{const c=JSON.parse(localStorage.getItem(configKey)||'{}');client.value=CONFIGURED_CLIENT_ID||(typeof c.client==='string'?c.client:'');prop.value=typeof c.property==='string'?c.property:''}catch{client.value=CONFIGURED_CLIENT_ID}
  if(CONFIGURED_CLIENT_ID){client.value=CONFIGURED_CLIENT_ID;client.readOnly=true}
- if(configValid(client.value,prop.value))get('gl-settings').open=false
+ if(CONFIGURED_PROPERTY_ID){prop.value=CONFIGURED_PROPERTY_ID;prop.readOnly=true}
+ if(configValid(client.value,prop.value)){get('gl-settings').open=false;status.textContent='연동 설정 완료 · 툴픽에 사용하는 Google 계정을 연결하세요.'}
+ if(CONFIGURED_CLIENT_ID&&CONFIGURED_PROPERTY_ID)get('gl-settings').hidden=true
  function saveConfig(){
+ if(CONFIGURED_CLIENT_ID&&CONFIGURED_PROPERTY_ID)return configValid(CONFIGURED_CLIENT_ID,CONFIGURED_PROPERTY_ID)
  if(!configValid(client.value.trim(),prop.value.trim()))return false
  try{localStorage.setItem(configKey,JSON.stringify({client:client.value.trim(),property:prop.value.trim()}))}catch{}
  return true
@@ -167,7 +171,7 @@ function panel(){
  }
  async function update(){
  if(working||!token||Date.now()>=expires){if(!token||Date.now()>=expires)reset('Google 연결이 만료되었습니다. 다시 연결하세요.');return}
- const g=++generation,access=token,property=prop.value.trim()
+ const g=++generation,access=token,property=CONFIGURED_PROPERTY_ID||prop.value.trim()
  working=true;ui();clear();status.textContent='공식 API 조회 중…'
  await Promise.allSettled([task(g,'ga','gl-ga-note',()=>ga(g,access,property)),task(g,'gsc','gl-gsc-note',()=>gsc(g,access)),task(g,'ads','gl-ad-note',()=>ads(g,access))])
  if(!validRun(g))return
@@ -180,7 +184,7 @@ function panel(){
  const g=++generation
  working=true;ui();status.textContent='Google 읽기 권한 동의를 기다리는 중…'
  try{
- const oauth=window.google.accounts.oauth2.initTokenClient({client_id:client.value.trim(),scope:Object.values(SCOPES).join(' '),include_granted_scopes:false,
+ const oauth=window.google.accounts.oauth2.initTokenClient({client_id:CONFIGURED_CLIENT_ID||client.value.trim(),scope:Object.values(SCOPES).join(' '),include_granted_scopes:false,
  callback:r=>{
  if(g!==generation)return
  working=false
@@ -211,7 +215,7 @@ function install({read,write,origin}){
  if(origin!==ORIGIN)throw Error('Admin dashboard must use production canonical origin')
  const crypto=require('node:crypto')
  let doc=read('income.html')
- const script=Object.entries({ORIGIN,HOST,MEASUREMENT,PUB,SCOPES,allowedHosts,CONFIGURED_CLIENT_ID}).map(([key,v])=>'const '+key+'='+JSON.stringify(v)+';').join('\n')+'\n'+[configValid,reportRequest,gscRequest,adReport,num,fmt,money,sitemapRows,adsSite,adsStatus,adValues,gaValues,daysAgo,panel].map(f=>f.toString()).join('\n')+'\npanel();'
+ const script=Object.entries({ORIGIN,HOST,MEASUREMENT,PUB,SCOPES,allowedHosts,CONFIGURED_CLIENT_ID,CONFIGURED_PROPERTY_ID}).map(([key,v])=>'const '+key+'='+JSON.stringify(v)+';').join('\n')+'\n'+[configValid,reportRequest,gscRequest,adReport,num,fmt,money,sitemapRows,adsSite,adsStatus,adValues,gaValues,daysAgo,panel].map(f=>f.toString()).join('\n')+'\npanel();'
  new Function(script)
  const filename='admin-live-'+crypto.createHash('sha256').update(script).digest('hex').slice(0,12)+'.js'
  write(filename,script)
@@ -220,7 +224,7 @@ function install({read,write,origin}){
  const csp="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client "+hashes.join(' ')+"; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://accounts.google.com/gsi/ "+allowedHosts.map(h=>'https://'+h).join(' ')+"; frame-src https://accounts.google.com/gsi/; form-action 'none'; base-uri 'none'; object-src 'none';"
  doc=doc.replace(/<meta http-equiv="Content-Security-Policy" content="[^"]+">/,'<meta http-equiv="Content-Security-Policy" content="'+csp.replace(/'/g,'&apos;')+'">')
  if(!doc.includes('analyticsdata.googleapis.com'))throw Error('Missing admin CSP')
- doc=doc.replace('</head>',css+'</head>').replace('<a href="#alerts">','<a href="#google-live">Google 연동</a><a href="#alerts">').replace('<section class="notice flex">',html+'<section class="notice flex">')
+ doc=doc.replace('</head>',css+'</head>').replace('<a href="#alerts">','<a href="#google-live">Google 연동</a><a href="#alerts">').replace('<section class="notice flex">',(CONFIGURED_CLIENT_ID&&CONFIGURED_PROPERTY_ID?html.replace('초기 연동 설정과 Google 읽기 권한 동의가 필요합니다.','연동 설정 완료 · 툴픽에 사용하는 Google 계정을 연결하세요.').replace('<details id="gl-settings" open>','<details id="gl-settings" hidden>'):html)+'<section class="notice flex">')
 
  .replace('이 화면은 실시간 API에 연결되지 않았습니다.','위 Google 연동에서 조회한 값만 API 집계입니다. 기타 정산은 공식 보고서를 확인하세요.')
  .replace('월별 실적 관리','월별 수동 실적 관리').replace('원화 예상 수익','원화 수동 예상 수익').replace('달러 예상 수익','달러 수동 예상 수익')
