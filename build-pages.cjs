@@ -357,6 +357,7 @@ ledger=ledger.replace('<a href="#sites">','<a href="#settlement">정산과 입�
 .replace('주소는 공개되어 있으며','장부는 별도 로그인이 없고 같은 사이트의 스크립트에서 접근 가능합니다. 주소는 공개되어 있으며')
 if(!ledger.includes("stage+n,currency")||!ledger.includes("value:'')+$('brand')"))throw Error('Payout controls missing')
 write('income.html',ledger)
+require('./admin-live.cjs').install({read,write,origin})
 
 const urls = Array.from(read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1])
 if(urls.length!==176 || new Set(urls).size!==html.length) throw Error('Unexpected sitemap')
