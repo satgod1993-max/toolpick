@@ -198,6 +198,8 @@ for(const [i,[k,t,desc,how,example,caution,tip]] of desk.entries()){
  <div class="flow"><h2>매번 반복한다면</h2><p>${tip}</p><p>외부 계정과 연결하거나 자동으로 전송하는 기능은 없습니다.</p><a href="/auto-${next[0]}">다음 도구　 ${next[1]} →</a></div>`,transform.toString()+';('+runDesk.toString()+')('+JSON.stringify(k)+','+JSON.stringify(example)+')')
 }
 
+const growth=require('./growth-tools.cjs')
+growth.generate({page,read,write,origin})
 require('./journal.cjs')({fs,read,write,origin,html,page,measure})
 
 for(const key of ['index','ai','deals','lead-guide','shopping','income']){
@@ -245,21 +247,21 @@ for(const [key,to] of Object.entries({roas:3,ads:3,unique:1,clean:1,count:6,cale
 }
 let mainPage=read('index.html')
 const jsfile=mainPage.match(/src="(directory-[a-f0-9]+\.js)"/)[1]
-const moreTools=desk.map(([k],i)=>({id:'auto-'+k,c:4,name:learn[i][0],desc:learn[i][1],k:'biz'}))
-const searchJS=read(jsfile).replace('shown=data.concat([','shown=data.concat(['+JSON.stringify(moreTools).slice(1,-1)+',').replace('href(t.id)',"(t.id.startsWith('auto-')?'/'+t.id:href(t.id))").replace('t.name+t.desc+t.id','t.name+t.desc+t.id+(t.id.startsWith("auto-")?"업무자동화":"")')
+const moreTools=[...desk.map(([k],i)=>({id:'auto-'+k,c:4,name:learn[i][0],desc:learn[i][1],k:'biz'})),...growth.entries('ko')]
+const searchJS=read(jsfile).replace('shown=data.concat([','shown=data.concat(['+JSON.stringify(moreTools).slice(1,-1)+',').replace('href(t.id)',"((t.id.startsWith('auto-')||['utm','signature'].includes(t.id))?'/'+t.id:href(t.id))").replace('t.name+t.desc+t.id','t.name+t.desc+t.id+(t.id.startsWith("auto-")?"업무자동화":"")')
 new Function(searchJS)
 if(!searchJS.includes('auto-daily'))throw Error('Missing automation tools')
 const newfile='directory-'+require('node:crypto').createHash('sha256').update(searchJS).digest('hex').slice(0,12)+'.js'
 write(newfile,searchJS)
-write('index.html',mainPage.replace(jsfile,newfile).replaceAll('68개','75개').replace('</head>',rssTag+'</head>'))
-write('income.html',read('income.html').replace('한국어 · 68개','한국어 · 75개').replace('length>=164','length>=172').replace('const probes=[',`const probes=[['업무 자동화','/automation',s=>s.includes('/auto-daily')],['자동화 사이트맵','/automation-sitemap.xml',s=>s.split('<loc>').length===9],['RSS','/rss.xml',s=>s.split('<item>').length===9],`))
+write('index.html',mainPage.replace(jsfile,newfile).replaceAll('68개','77개').replace('</head>',rssTag+'</head>'))
+write('income.html',read('income.html').replace('한국어 · 68개','한국어 · 77개').replace('length>=164','length>=176').replace('const probes=[',`const probes=[['업무 자동화','/automation',s=>s.includes('/auto-daily')],['자동화 사이트맵','/automation-sitemap.xml',s=>s.split('<loc>').length===9],['RSS','/rss.xml',s=>s.split('<item>').length===9],`))
 
 
 // Link tools by the next task, including when JavaScript is unavailable.
 const journeys=[
 ['사진 제출','compress resize convert passport webp pixel clean mark aspect pdf'],
 ['PDF 편집','pdf merge split'],
-['광고 운영','auto-daily ads roas lead-guide ad-report auto-leads auto-alert breakpoint margin'],
+['광고 운영','utm auto-daily ads roas lead-guide ad-report auto-leads auto-alert breakpoint margin signature'],
 ['매출과 서류','quote trade vat price margin breakpoint percent'],
 ['쇼핑 비교','unitprice discount shopping coupon-guide bundle-guide percent deals'],
 ['지원서 점검','count bytes words space resume grade typing keyboard application-text'],
@@ -270,10 +272,10 @@ const journeys=[
 ['이자와 할부','loan interest compound car percent'],
 ['자동차 비용','gas mileage car splitbill'],
 ['생활 단위','area unit shoe aspect'],
-['안내물 제작','qr wifi barcode card mark price'],
+['안내물 제작','qr wifi barcode card signature mark price'],
 ['모임 준비','teams ladder wheel draw lot lunch splitbill reflex']]
-const aliases={compress:'이미지압축 jpg압축 용량줄이기 사진압축 kb',resize:'리사이즈 해상도 픽셀변경',pdf:'이미지pdf jpgpdf 사진을pdf로',merge:'pdf병합 pdf합치기 피디에프합치기',split:'pdf분할 pdf나누기',count:'자소서 글자수 문자수',bytes:'자소서 바이트계산기',ads:'cpc 클릭당비용',roas:'로아스 광고수익률','auto-daily':'광고성과 cpl 광고비보고서 CPA','auto-clean':'중복값삭제 엑셀중복값제거','auto-sheet':'스프레드시트 csv변환',margin:'마진계산기 판매가',vat:'부가가치세 공급가액',area:'제곱미터 평환산',qr:'큐알코드 큐알',shift:'알바시간',unitprice:'가성비 가격비교',day:'디데이 d-day',wheel:'돌림판',anniv:'커플 기념일 디데이',discount:'할인계산기'}
-const querySource='const tpAliases='+JSON.stringify(aliases)+';\n'+searchJS.replace('t.name+t.desc+t.id','t.name+t.desc+(tpAliases[t.id]||"")+t.id').replace('새 도구 34','새 도구 45')
+const aliases={utm:'UTM 링크 생성기 캠페인 URL 구글 애널리틱스 GA4 추적 광고 링크',signature:'메일서명 이메일 서명 HTML Gmail Outlook 명함 이메일서명',compress:'이미지압축 jpg압축 용량줄이기 사진압축 kb',resize:'리사이즈 해상도 픽셀변경',pdf:'이미지pdf jpgpdf 사진을pdf로',merge:'pdf병합 pdf합치기 피디에프합치기',split:'pdf분할 pdf나누기',count:'자소서 글자수 문자수',bytes:'자소서 바이트계산기',ads:'cpc 클릭당비용',roas:'로아스 광고수익률','auto-daily':'광고성과 cpl 광고비보고서 CPA','auto-clean':'중복값삭제 엑셀중복값제거','auto-sheet':'스프레드시트 csv변환',margin:'마진계산기 판매가',vat:'부가가치세 공급가액',area:'제곱미터 평환산',qr:'큐알코드 큐알',shift:'알바시간',unitprice:'가성비 가격비교',day:'디데이 d-day',wheel:'돌림판',anniv:'커플 기념일 디데이',discount:'할인계산기'}
+const querySource='const tpAliases='+JSON.stringify(aliases)+';\n'+searchJS.replace('t.name+t.desc+t.id','t.name+t.desc+(tpAliases[t.id]||"")+t.id').replace('새 도구 34','새 도구 47')
 const qfile='directory-'+require('node:crypto').createHash('sha256').update(querySource).digest('hex').slice(0,12)+'.js'
 write(qfile,querySource)
 const nameOf=p=>read(p+'.html').match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1]||read(p+'.html').match(/<title>([^|·<]+)/)[1].trim()
@@ -293,17 +295,28 @@ for(let [p,set] of related){
  if(a.length)s=s.replace('</head>',followStyle+'</head>').replace('</main>','<div class="tpnext"><h2>이어서 할 일</h2><div>'+quickLinks(a)+'</div></div></main>')
  write(p+'.html',s)
 }
-const ids75=[...querySource.match(/const data=`([^`]+)`/)[1].split('\n').map(x=>x.split('|')[0]),'json','epoch','ordinal','isoweek','discount','aspect','unitprice','playtime',...desk.map(([k])=>'auto-'+k)]
-if(new Set(ids75).size!==75||ids75.some(id=>!related.has(id)))throw Error('Directory coverage '+ids75.filter(id=>!related.has(id)))
-const supplemental=ids75.slice(60)
+const ids77=[...querySource.match(/const data=`([^`]+)`/)[1].split('\n').map(x=>x.split('|')[0]),'json','epoch','ordinal','isoweek','discount','aspect','unitprice','playtime',...desk.map(([k])=>'auto-'+k),...growth.entries('ko').map(t=>t.id)]
+if(new Set(ids77).size!==77||ids77.some(id=>!related.has(id)))throw Error('Directory coverage '+ids77.filter(id=>!related.has(id)))
+const supplemental=ids77.slice(60)
 for(const p of supplemental){
  const f=p+'.html'
  const seen=function(p){try{const a=JSON.parse(localStorage.getItem('tprecent')||'[]');if(Array.isArray(a))localStorage.setItem('tprecent',JSON.stringify([p,...a.filter(x=>x!==p)].slice(0,12)))}catch{}}
  write(f,read(f).replace('</body>','<script>('+seen.toString()+')('+JSON.stringify(p)+')</script></body>'))
 }
 const featured='<div class="tpnext"><h2>업무별 사용 가이드</h2><div>'+quickLinks(['photo-upload','application-text','ad-report','lead-guide','coupon-guide','bundle-guide'])+'</div></div>'
-write('index.html',read('index.html').replace(newfile,qfile).replace('</head>',followStyle+'</head>').replace(/<div id="grid">.*?<\/div>/s,()=>'<div id="grid">'+ids75.map(q=>'<a href="/'+q+'">'+nameOf(q)+'</a>').join('')+'</div>').replace('</main>',featured+'</main>'))
-for(const id of ids75)if(!read('index.html').includes('href="/'+id+'"'))throw Error('Missing tool '+id)
+write('index.html',read('index.html').replace(newfile,qfile).replace('</head>',followStyle+'</head>').replace(/<div id="grid">.*?<\/div>/s,()=>'<div id="grid">'+ids77.map(q=>'<a href="/'+q+'">'+nameOf(q)+'</a>').join('')+'</div>').replace('</main>',featured+'</main>'))
+for(const id of ids77)if(!read('index.html').includes('href="/'+id+'"'))throw Error('Missing tool '+id)
+
+// Add English tools to the searchable directory as well as its static crawlable links.
+let englishHome=read('en.html')
+const enFile=englishHome.match(/src="(directory-[a-f0-9]+\.js)"/)[1]
+const enSource=read(enFile).replace('shown=data.concat([','shown=data.concat(['+JSON.stringify(growth.entries('en')).slice(1,-1)+',').replace('href(t.id)',"(['utm','signature'].includes(t.id)?'/en-'+t.id:href(t.id))").replace('New tools 34','New tools 36')
+new Function(enSource)
+if(!enSource.includes('Free UTM Builder'))throw Error('Missing English growth tools')
+const enNew='directory-'+require('node:crypto').createHash('sha256').update(enSource).digest('hex').slice(0,12)+'.js'
+write(enNew,enSource)
+write('en.html',englishHome.replace(enFile,enNew).replaceAll('68 free','70 free').replace('<div id="grid">','<div id="grid"><a href="/en-utm">UTM builder</a><a href="/en-signature">Email signature generator</a>'))
+write('automation.html',read('automation.html').replace('</main>','<aside><h2>광고 및 업무 링크</h2><div class="row"><a href="/utm">UTM 캠페인 링크 생성기</a><a href="/signature">이메일 서명 만들기</a></div></aside></main>'))
 
 const moneyHelp=`<section id="settlement"><h2>정산과 입금</h2><p class="sub">위에서 선택한 월 기준입니다. 예상과 확정은 수익 발생월에, 실입금은 통장에 찍힌 월에 입력하세요. 세 금액은 서로 합산하지 않습니다.</p><div id="settleRows"></div>
 <details><summary>수익원별 확인 순서</summary>
@@ -346,12 +359,12 @@ if(!ledger.includes("stage+n,currency")||!ledger.includes("value:'')+$('brand')"
 write('income.html',ledger)
 
 const urls = Array.from(read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1])
-if(urls.length!==172 || new Set(urls).size!==html.length) throw Error('Unexpected sitemap')
+if(urls.length!==176 || new Set(urls).size!==html.length) throw Error('Unexpected sitemap')
 for(const url of urls){
  const u=new URL(url), page=(u.pathname.slice(1)||'index')+'.html'
  const doc=read(page)
  if(u.origin!==origin || !doc.includes('rel="canonical" href="'+url+'"') || doc.includes('github.io/toolpick/') || doc.includes('toolpick-lab.netlify.app')) throw Error('Canonical mismatch '+url)
- for(const [,v] of doc.matchAll(/(?:href|src)="([^"]+)"/g)){
+ for(const [,v] of doc.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,m=>m.split(">")[0]+"></script>").matchAll(/(?:href|src)="([^"]+)"/g)){
   const target=new URL(v,url)
   if(target.origin!==origin)continue
   const f=target.pathname.slice(1)||'index'
