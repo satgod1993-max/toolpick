@@ -354,8 +354,8 @@ ledger=ledger.replace('<a href="#sites">','<a href="#settlement">정산과 입�
  }}
  $('history').replaceChildren()`)
 .replace('사이트 심사 중 · 승인 후 GA4 연결 상태 확인','사이트 심사 중 · 승인 후 광고 코드 설치 및 게재 확인')
-.replace('사이트맵 수집 오류 · 수동 색인 요청 한도 초과','사이트맵 보고서 처리 대기 · 실시간 파일 검사 3건 성공')
-.replace('신규 페이지 수집 요청 접수 · 반영 확인','전문관 8건 수집 요청 및 RSS 등록 완료 · 노출 확인')
+.replace('사이트맵 수집 오류 · 수동 색인 요청 한도 초과','올킷박스 소유권 확인 · 사이트맵 2건 성공 (176개, 8개)')
+.replace('신규 페이지 수집 요청 접수 · 반영 확인','올킷박스 소유 확인 및 사이트맵·RSS 제출 현황 보기')
 .replace('주소는 공개되어 있으며','장부는 별도 로그인이 없고 같은 사이트의 스크립트에서 접근 가능합니다. 주소는 공개되어 있으며')
 if(!ledger.includes("stage+n,currency")||!ledger.includes("value:'')+$('brand')"))throw Error('Payout controls missing')
 write('income.html',ledger)

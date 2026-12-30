@@ -229,7 +229,7 @@ function install({read,write,origin}){
  .replace('이 화면은 실시간 API에 연결되지 않았습니다.','위 Google 연동에서 조회한 값만 API 집계입니다. 기타 정산은 공식 보고서를 확인하세요.')
  .replace('월별 실적 관리','월별 수동 실적 관리').replace('원화 예상 수익','원화 수동 예상 수익').replace('달러 예상 수익','달러 수동 예상 수익')
  .replace('<article>활성 사용자','<article>수동 활성 사용자').replace('<article>광고 링크 클릭','<article>수동 제휴 클릭')
- .replace('운영 점검 기준일 2026.12.29','이전 운영 점검 기준일 2026.12.29')
+ .replace('운영 점검 기준일 2026.12.29','올킷박스 도메인 이전 점검 기준일 2026.12.30')
  .replace('</body>','<script src="/'+filename+'"></script></body>')
  if(!doc.includes('id="google-live"')||!doc.includes('src="/'+filename+'"'))throw Error('Missing live panel')
  write('income.html',doc)
