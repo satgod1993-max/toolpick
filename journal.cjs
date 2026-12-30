@@ -150,7 +150,7 @@ const official=[
 const routes=[['무료 도구','한국어 · 68개','/'],['AI 비교','프로그램 7종','/ai'],['할인 비교','구독료와 손익분기점','/deals'],['쇼핑 가이드','쿠팡 제휴 광고','/shopping'],['English','영문 도구','/en'],['日本語','일본어 도구','/ja'],['광고비 가이드','유효 문의와 계약당 비용','/lead-guide'],['사이트맵','전체 공개 페이지','/sitemap.xml'],['자동화 사이트맵','업무 자동화 페이지','/automation-sitemap.xml'],['RSS','업무 자동화 피드','/rss.xml']]
 function group(id,arr){for(const [name,d,url] of arr){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.innerHTML='<b>'+name+' ↗</b><small>'+d+'</small>';$(id).append(a)}}
 group('routes',routes);group('official',official)
-const events=[['구글 검색 등록 점검','사이트맵 수집 오류 · 수동 색인 요청 한도 초과',4],['광고 수익 연결','사이트 심사 중 · 승인 후 GA4 연결 상태 확인',0],['쿠팡 파트너스','게시 증빙 저장 완료 · 최종 승인 확인 필요',1],['HubSpot 제휴','심사 접수 · 승인 후 전용 링크 발급',2],['네이버 검색 수집','신규 페이지 수집 요청 접수 · 반영 확인',5]]
+const events=[['구글 검색 등록 점검','사이트맵 수집 오류 · 수동 색인 요청 한도 초과',4],['광고 수익 연결','사이트 심사 중 · 승인 후 GA4 연결 상태 확인',0],['쿠팡 파트너스','올킷박스 등록 및 최종 승인 상태 확인',1],['HubSpot 제휴','신청 거절 · 브랜드 적합성 불일치',2],['네이버 검색 수집','신규 페이지 수집 요청 접수 · 반영 확인',5]]
 function notify(){
  const left=events.filter(([name])=>!done.includes(name));$('bell').textContent='알림 '+left.length
  $('priority').textContent=left.length?'확인할 항목 '+left.length+'건':'모두 읽었어요'
