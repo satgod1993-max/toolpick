@@ -14,7 +14,7 @@ function start(){
  tag('config',id,{cookie_domain:'none',cookie_prefix:'tp',cookie_expires:15552000,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:ref,page_title:document.title,send_page_view:true})
  document.head.append(script)
 }
-window.tpMeasure=(tool,type)=>{if(enabled&&/^[a-z]{1,20}$/.test(tool))tag('event',type==='run'?'tool_complete':'tool_error',{tool_id:tool,tool_language:en?'en':'ko',send_to:id})}
+window.tpMeasure=(tool,type)=>{if(enabled&&/^[a-z]{1,20}$/.test(tool))tag('event',type==='run'?'tool_complete':'tool_error',{tool_id:tool,tool_language:['ko','en','ja'].includes(document.documentElement.lang)?document.documentElement.lang:'ko',send_to:id})}
 function decide(yes){
  try{localStorage.setItem(key,yes?'yes':'no')}catch{}
  document.getElementById('consentBox')?.remove()
