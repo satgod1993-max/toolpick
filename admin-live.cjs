@@ -1,8 +1,8 @@
 // AllKitBox-only, client-side, least-privilege Google reports. OAuth client ID is public;
-// access tokens and report values must never be stored or sent to a AllKitBox server.
+// access tokens and report values must never be stored or sent to an AllKitBox server.
 const CONFIGURED_CLIENT_ID='20935068962-kkcvvu9jg3jk19aduvo30gh71c0h7g37.apps.googleusercontent.com' // Public web OAuth client ID, never a secret.
 const CONFIGURED_PROPERTY_ID='571749181' // AllKitBox resource identifier; access is enforced by Google OAuth.
-const ORIGIN=process.env.URL||'https://toolpick-lab.pages.dev',HOST=new URL(ORIGIN).hostname
+const ORIGIN=process.env.URL||'https://allkitbox.cloud',HOST=new URL(ORIGIN).hostname
 const MEASUREMENT='G-YLY9KD3NC1',PUB='pub-5292349498781829'
 const SCOPES={ga:'https://www.googleapis.com/auth/analytics.readonly',gsc:'https://www.googleapis.com/auth/webmasters.readonly',ads:'https://www.googleapis.com/auth/adsense.readonly'}
 const allowedHosts=['analyticsadmin.googleapis.com','analyticsdata.googleapis.com','www.googleapis.com','searchconsole.googleapis.com','adsense.googleapis.com']
@@ -24,7 +24,7 @@ function num(value){if(value==null||value===''||typeof value==='boolean'||!['num
 function fmt(value,decimals=0){const n=num(value);return n===null?'미집계':n.toLocaleString('ko-KR',{maximumFractionDigits:decimals})}
 function money(value){const n=num(value);return n===null?'미집계':'USD '+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function sitemapRows(response){
- return ['sitemap.xml','sitemap.txt','automation-sitemap.xml'].map(file=>{
+ return ['sitemap.xml','automation-sitemap.xml'].map(file=>{
   const s=response.sitemap?.find(x=>x.path===ORIGIN+'/'+file)
   if(!s)return {file,state:'등록 보고서 없음',read:'—',submitted:'미집계',extra:'—'}
   const errors=num(s.errors),warnings=num(s.warnings),web=s.contents?.find(c=>c.type==='web')
@@ -143,7 +143,7 @@ function panel(){
  }else for(const id of ['gl-gsc-clicks','gl-gsc-impressions','gl-gsc-ctr'])setText(id,'확인 불가')
  get('gl-sitemaps').replaceChildren()
  if(s.status==='fulfilled')for(const row of sitemapRows(s.value))addRow('gl-sitemaps',[row.file,row.state,row.read,row.submitted,row.extra])
- else addRow('gl-sitemaps',['사이트맵 3종','확인 불가','—','—','—'])
+ else addRow('gl-sitemaps',['사이트맵 2종','확인 불가','—','—','—'])
  const idx=i.status==='fulfilled'?i.value.inspectionResult?.indexStatusResult:null
  setText('gl-gsc-index',idx?(idx.coverageState||({PASS:'색인 등록됨',FAIL:'색인 관련 문제',NEUTRAL:'등록 여부 확인 필요'})[idx.verdict]||'확인 불가'):'확인 불가')
  note('gl-gsc-note',g,(settled.some(x=>x.status!=='fulfilled')?'일부 조회 확인 불가 · ':'')+start+' ~ '+end+' (검색 실적 확정 데이터 기준, 지연 가능). 홈페이지 색인 상태는 사이트맵 처리와 별도입니다.')
@@ -229,7 +229,7 @@ function install({read,write,origin}){
  .replace('이 화면은 실시간 API에 연결되지 않았습니다.','위 Google 연동에서 조회한 값만 API 집계입니다. 기타 정산은 공식 보고서를 확인하세요.')
  .replace('월별 실적 관리','월별 수동 실적 관리').replace('원화 예상 수익','원화 수동 예상 수익').replace('달러 예상 수익','달러 수동 예상 수익')
  .replace('<article>활성 사용자','<article>수동 활성 사용자').replace('<article>광고 링크 클릭','<article>수동 제휴 클릭')
- .replace('운영 점검 기준일 2026.12.29','올킷박스 도메인 이전 점검 기준일 2026.12.30')
+ .replace('운영 점검 기준일 2026.12.29','올킷박스 운영 점검 기준일 2026.12.30')
  .replace('</body>','<script src="/'+filename+'"></script></body>')
  if(!doc.includes('id="google-live"')||!doc.includes('src="/'+filename+'"'))throw Error('Missing live panel')
  write('income.html',doc)

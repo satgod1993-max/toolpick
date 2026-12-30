@@ -37,7 +37,7 @@ for(const k of files.filter(k=>/^(app|english)(-[a-f0-9]+)?\.js$/.test(k))){
 }
 write('_headers',headers+'\n/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  Permissions-Policy: geolocation=(), microphone=(), camera=()\n')
 write('sitemap.xml',read('sitemap.xml').replaceAll(/\.html<\/loc>/g,'</loc>'))
-write('404.html','<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>페이지를 찾을 수 없어요 · AllKitBox</title><style>body{font:18px/1.7 system-ui;margin:12vh auto;padding:24px;max-width:580px;color:#182440}a{color:#2454db}</style><h1>페이지를 찾을 수 없어요</h1><p>주소를 확인하거나 올킷박스에서 필요한 도구를 찾아보세요.</p><a href="/">올킷박스 홈</a> · <a href="/en">English</a> · <a href="/ja">日本語</a></html>')
+write('404.html','<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>페이지를 찾을 수 없어요 · AllKitBox</title><style>body{font:18px/1.7 system-ui;margin:12vh auto;padding:24px;max-width:580px;color:#182440}a{color:#2454db}</style><a href="/" style="display:inline-flex;align-items:center;color:inherit;font-weight:800;text-decoration:none"><img width="32" height="32" src="/allkitbox.svg" alt=""> AllKitBox</a><h1>페이지를 찾을 수 없어요</h1><p>주소를 확인하거나 올킷박스에서 필요한 도구를 찾아보세요.</p><a href="/">올킷박스 홈</a> · <a href="/en">English</a> · <a href="/ja">日本語</a></html>')
 
 // AllKitBox guides. Only approved public tracking URLs belong here. Never put keys in this file.
 const partners = {}
@@ -68,7 +68,7 @@ const link=id=>{
  if(!/^https:\/\/[^"<>\s]+$/.test(url))throw Error('Invalid link')
  return '<a target="_blank" data-brand="'+id+'" href="'+url+'" rel="noopener '+(partners[id]?'sponsored':'')+'">'+(partners[id]?'제휴 링크로 이동':'공식 사이트 보기')+' ↗</a>'
 }
-const disclosure=Object.keys(partners).length?'<aside>광고 · 제휴 링크를 통해 결제하면 올킷박스이 수수료를 받습니다.</aside>':''
+const disclosure=Object.keys(partners).length?'<aside>광고 · 제휴 링크를 통해 결제하면 올킷박스가 수수료를 받습니다.</aside>':''
 const clicks=`document.addEventListener('click',e=>{const a=e.target.closest('a[data-brand]');if(a&&typeof window.gtag==='function')window.gtag('event','partner_visit',{partner_id:a.dataset.brand,source_page:location.pathname})})`
 page('ai','업무별 AI 도구 비교','글쓰기부터 영상 편집, 영업 자동화까지. 두 도구를 골라 같은 업무에 어떻게 쓰이는지 비교하세요.',disclosure+
  '<div class="row" id="filters">'+['전체',...new Set(catalog.map(c=>c[2]))].map((c,i)=>'<button aria-pressed="'+(!i)+'">'+c+'</button>').join('')+'</div><aside id="pair" aria-live="polite">비교할 도구를 최대 2개 선택하세요.</aside><div class="grid">'+catalog.map(([id,name,cat,url,title,how,warn])=>`<article data-cat="${cat}"><div class="row"><b>${cat}</b><label><input type="checkbox" aria-label="${name} 비교"> 비교</label></div><h2>${name}</h2><h3>${title}</h3><p>${how}</p><small>${warn}</small>${link(id)}</article>`).join('')+'</div><aside><h2>첫 테스트는 같은 예시로</h2><p>가상의 광고비 20만 원과 매출 70만 원을 주고 ROAS와 개선안 2개를 요청해 보세요. 정답은 350%예요. 숫자가 맞는지, 자료에 없는 원인을 단정하지 않는지 비교하세요. 실제 고객 정보는 지우세요.</p><a href="/roas">ROAS 계산기로 검산하기 →</a></aside><p>선정 기준은 업무 단계와 결과물입니다. 자동화와 고객 관리에 함께 쓰는 서비스도 포함했습니다. 표시 순서는 성능 순위가 아닙니다.</p>',
@@ -355,7 +355,7 @@ ledger=ledger.replace('<a href="#sites">','<a href="#settlement">정산과 입�
  $('history').replaceChildren()`)
 .replace('사이트 심사 중 · 승인 후 GA4 연결 상태 확인','사이트 심사 중 · 승인 후 광고 코드 설치 및 게재 확인')
 .replace('사이트맵 수집 오류 · 수동 색인 요청 한도 초과','올킷박스 소유권 확인 · 사이트맵 2건 성공 (176개, 8개)')
-.replace('신규 페이지 수집 요청 접수 · 반영 확인','올킷박스 소유 확인 및 사이트맵·RSS 제출 현황 보기')
+.replace('신규 페이지 수집 요청 접수 · 반영 확인','소유 확인 완료 · 사이트맵 2개와 RSS 등록 · 홈 수집 요청 접수')
 .replace('주소는 공개되어 있으며','장부는 별도 로그인이 없고 같은 사이트의 스크립트에서 접근 가능합니다. 주소는 공개되어 있으며')
 if(!ledger.includes("stage+n,currency")||!ledger.includes("value:'')+$('brand')"))throw Error('Payout controls missing')
 write('income.html',ledger)
@@ -381,10 +381,13 @@ write('sitemap.txt',urls.join('\n')+'\n')
 for(const file of fs.readdirSync(dir).filter(f=>f.endsWith('.html')&&!f.startsWith('google'))){
  const doc=read(file)
  if(/툴픽|Toolpick|TOOLPICK/.test(doc))throw Error('Old branding: '+file)
-  const marked=doc.replace(/(<a [^>]*class="logo"[^>]*>|<header><a href="\/">|<nav><strong>)AllKitBox/g,'$1<img width="24" height="24" style="vertical-align:middle;margin-right:5px" src="/allkitbox.svg" alt="">AllKitBox')
+  const marked=doc.replace(/(<a [^>]*class="logo"[^>]*>|<header><a href="\/(?:en|ja)?">|<nav><strong>)AllKitBox/g,'$1<img width="24" height="24" style="vertical-align:middle;margin-right:5px" src="/allkitbox.svg" alt="">AllKitBox')
  const final=marked.includes('rel="icon"')?marked:marked.replace('<title>','<link rel="icon" href="/allkitbox.svg" type="image/svg+xml"><title>')
  if(!final.includes('rel="icon"'))throw Error('Missing favicon: '+file)
- if(final!==doc)write(file,final)
+ const branded=file==='income.html'?final.replace(/<nav><strong>([^<]*<img[^>]+>AllKitBox)<\/strong>/,'<nav><strong><a href="/" aria-label="올킷박스 홈">$1</a></strong>'):final
+ if(!branded.includes('src="/allkitbox.svg"')&&!branded.includes('viewBox="0 0 36 36"'))throw Error('Missing brand mark: '+file)
+ if(/올킷박스(?:은|을|이|과)\s/.test(branded))throw Error('Brand particle: '+file)
+ if(branded!==doc)write(file,branded)
 }
 if(!fs.existsSync(dir+'allkitbox.svg'))throw Error('Missing icon')
 // Configure hostname-specific redirects in Cloudflare Bulk Redirects after HTTPS activation.
